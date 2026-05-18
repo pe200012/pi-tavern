@@ -54,6 +54,22 @@ describe('extractStatusBlocks', () => {
     expect(blocks[0]!.tag).toBe('StatusBlock');
     expect(blocks[1]!.tag).toBe('status');
   });
+
+  it('handles empty status content', () => {
+    const blocks = extractStatusBlocks('<status></status>');
+
+    expect(blocks).toHaveLength(1);
+    expect(blocks[0]!.tag).toBe('status');
+    expect(blocks[0]!.content).toBe('');
+  });
+
+  it('preserves XML-like inner tags in status content', () => {
+    const blocks = extractStatusBlocks('<status>HP: <b>10</b></status>');
+
+    expect(blocks).toHaveLength(1);
+    expect(blocks[0]!.tag).toBe('status');
+    expect(blocks[0]!.content).toBe('HP: <b>10</b>');
+  });
 });
 
 describe('extractActionOptions', () => {
@@ -141,6 +157,14 @@ describe('extractActionOptions', () => {
     expect(options[0]!.label).toBe('Accept');
     expect(options[1]!.label).toBe('Reject');
   });
+
+  it('allows blank lines after heading before the first option', () => {
+    const options = extractActionOptions('行动选项：\n\n1. A\n2. B');
+
+    expect(options).toHaveLength(2);
+    expect(options[0]!.label).toBe('A');
+    expect(options[1]!.label).toBe('B');
+  });
 });
 
 describe('extractVariablePatches', () => {
@@ -186,6 +210,40 @@ describe('extractVariablePatches', () => {
     expect(patches).toHaveLength(2);
     expect(patches[0]!.scope).toBe('local');
     expect(patches[1]!.scope).toBe('global');
+  });
+
+  it('handles empty value', () => {
+    const patches = extractVariablePatches('{{setvar::k::}}');
+
+    expect(patches).toHaveLength(1);
+    expect(patches[0]).toMatchObject({
+      raw: '{{setvar::k::}}',
+      scope: 'local',
+      key: 'k',
+      value: '',
+    });
+  });
+
+  it('extracts consecutive patches', () => {
+    const patches = extractVariablePatches(
+      '{{setvar::a::1}}{{setvar::b::2}}',
+    );
+
+    expect(patches).toHaveLength(2);
+    expect(patches[0]).toMatchObject({ raw: '{{setvar::a::1}}', key: 'a', value: '1' });
+    expect(patches[1]).toMatchObject({ raw: '{{setvar::b::2}}', key: 'b', value: '2' });
+  });
+
+  it('supports key containing underscore', () => {
+    const patches = extractVariablePatches('{{setvar::sp_key::v}}');
+
+    expect(patches).toHaveLength(1);
+    expect(patches[0]).toMatchObject({
+      raw: '{{setvar::sp_key::v}}',
+      scope: 'local',
+      key: 'sp_key',
+      value: 'v',
+    });
   });
 });
 

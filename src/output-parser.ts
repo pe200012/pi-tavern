@@ -8,7 +8,7 @@ import type {
 const STATUS_BLOCK_RE =
   /<(?<tag>StatusBlock|status)>\s*(?<content>[\s\S]*?)\s*<\/\k<tag>>/giu;
 const VARIABLE_PATCH_RE =
-  /\{\{(?<kind>setvar|setglobalvar)::(?<key>[^:}]+)::(?<value>[\s\S]*?)\}\}/gu;
+  /\{\{(?<kind>setvar|setglobalvar)::(?<key>[^:}]+)::(?<value>(?:(?!\}\})[\s\S])*)\}\}/gu;
 const ACTION_HEADING_RE = /^(?:行动选项|可选行动|选择|Choices?)[:：]?\s*$/iu;
 const NUMBERED_OPTION_RE = /^(?<index>\d+)[.)、]\s*(?<label>.+)$/u;
 const BULLET_OPTION_RE = /^[-*]\s*(?<label>.+)$/u;
@@ -54,16 +54,19 @@ export function extractActionOptions(text: string): ActionOption[] {
   const lines = text.split(/\r?\n/u);
   const options: ActionOption[] = [];
   let collecting = false;
+  let hasCollectedOption = false;
 
   for (const line of lines) {
     const trimmed = line.trim();
     if (trimmed.length === 0) {
-      if (collecting) break;
+      if (hasCollectedOption) break;
+      // allow blank lines after heading before the first option
       continue;
     }
 
     if (ACTION_HEADING_RE.test(trimmed)) {
       collecting = true;
+      hasCollectedOption = false;
       continue;
     }
 
@@ -76,6 +79,7 @@ export function extractActionOptions(text: string): ActionOption[] {
         index: Number(numbered.groups.index),
         label: numbered.groups.label.trim(),
       });
+      hasCollectedOption = true;
       continue;
     }
 
@@ -85,6 +89,7 @@ export function extractActionOptions(text: string): ActionOption[] {
         raw: trimmed,
         label: bullet.groups.label.trim(),
       });
+      hasCollectedOption = true;
       continue;
     }
 
