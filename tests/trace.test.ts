@@ -9,6 +9,7 @@ import {
   summarizeTrace,
 } from '../src/trace.js';
 import { readSamplePreset, sampleFiles } from './fixtures.js';
+import type { WorldInfoEntry } from '../src/types.js';
 
 function renderXiajinPlan() {
   const bundle = parsePreset(readSamplePreset('xiajin'), {
@@ -46,6 +47,15 @@ describe('createTraceArtifact', () => {
     expect(artifact.summary.enabledRegexScriptCount).toBe(8);
     expect(artifact.regexScripts).toHaveLength(9);
     expect(artifact.regexScripts[0]!.name).toBe('【云瑾】包裹最新指示');
+    // World Info: zero counts when no worldInfo input is provided
+    expect(artifact.summary.worldInfoActivatedCount).toBe(0);
+    expect(artifact.summary.worldInfoSkippedCount).toBe(0);
+    expect(artifact.summary.worldInfoUsedTokens).toBe(0);
+    expect(artifact.worldInfo.activatedEntryIds).toHaveLength(0);
+    expect(artifact.worldInfo.skippedEntryIds).toHaveLength(0);
+    expect(artifact.worldInfo.events).toHaveLength(0);
+    expect(artifact.worldInfo.routing).toHaveLength(0);
+    expect(artifact.worldInfo.usedTokens).toBe(0);
     expect(artifact.activeNodeOrder).toHaveLength(32);
     expect(
       artifact.activeNodeOrder.slice(0, 5).map((node) => node.name),
@@ -102,3 +112,81 @@ describe('summarizeTrace', () => {
     );
   });
 });
+
+describe('TraceArtifact with World Info', () => {
+  it('summary and artifact include world info counts when worldInfo is provided', () => {
+    const plan = renderPromptPlan({
+      ...xiajinBase(),
+      runtimeState: createDefaultRuntimeState({
+        latestUserMessage: 'Tell me about Eldoria',
+        charName: 'Seraphina',
+        userName: 'User',
+      }),
+      historyMessages: [
+        { role: 'user' as const, content: 'Tell me about Eldoria', sourceNodeIds: [], slot: 'relative' as const },
+      ],
+      worldInfo: {
+        settings: { scanDepth: 1, tokenBudget: 4000 },
+        entries: [
+          {
+            id: 'wi-town',
+            source: 'test',
+            title: 'Eldoria town',
+            enabled: true,
+            keys: ['Eldoria'],
+            secondaryKeys: [],
+            selectiveLogic: 'none',
+            caseSensitive: false,
+            matchWholeWords: true,
+            constant: false,
+            probability: 100,
+            order: 100,
+            position: 'before-char-defs',
+            depth: 4,
+            role: 'system',
+            content: 'Eldoria is the capital city.',
+            preventRecursion: false,
+            nonRecursable: false,
+            delayUntilRecursion: false,
+            recursionLevel: 0,
+            timedEffect: {
+              stickyMessages: 0,
+              cooldownMessages: 0,
+              delayMessages: 0,
+            },
+          },
+        ],
+      },
+    });
+
+    const summary = summarizeTrace(plan);
+    expect(summary.worldInfoActivatedCount).toBe(1);
+    expect(summary.worldInfoSkippedCount).toBe(0);
+    expect(summary.worldInfoUsedTokens).toBeGreaterThan(0);
+
+    const artifact = createTraceArtifact(plan);
+    expect(artifact.worldInfo.activatedEntryIds).toContain('wi-town');
+    expect(artifact.worldInfo.events).toHaveLength(1);
+    expect(artifact.worldInfo.routing).toHaveLength(1);
+    expect(artifact.worldInfo.routing[0]!.entryId).toBe('wi-town');
+  });
+
+  it('serialized artifact includes worldInfo key', () => {
+    const plan = renderXiajinPlan();
+    const artifact = createTraceArtifact(plan);
+    const serialized = serializeTraceArtifact(artifact);
+    const parsed = JSON.parse(serialized) as Record<string, unknown>;
+    expect(parsed).toHaveProperty('worldInfo');
+  });
+});
+
+/** Shared base rendering input for 夏瑾 (no worldInfo). */
+function xiajinBase() {
+  const bundle = parsePreset(readSamplePreset('xiajin'), {
+    sourcePath: sampleFiles.xiajin,
+  });
+  const profile = selectPromptOrderProfile(bundle.promptOrderProfiles, {
+    characterId: 100001,
+  });
+  return { bundle, profile };
+}

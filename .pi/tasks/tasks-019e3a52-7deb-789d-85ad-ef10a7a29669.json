@@ -26,12 +26,33 @@
       "id": "28",
       "subject": "Phase 4 Task 2：实现 World Info activation、budget 与 routing",
       "description": "按 Phase 4 plan Task 2：扩展 src/world-info.ts 和 tests/world-info.test.ts，实现 activateWorldInfo、routeWorldInfoEntries、budget/probability/order/routing。",
-      "status": "in_progress",
+      "status": "completed",
       "activeForm": "实现 WI activation routing",
       "metadata": {
         "agentType": "senior",
         "executionStats": {
           "startedAt": 1779119293330,
+          "completedAt": 1779120276829,
+          "durationMs": 983499,
+          "inputTokens": 15392,
+          "outputTokens": 4161
+        }
+      },
+      "blocks": [],
+      "blockedBy": [],
+      "createdAt": 1779118259595,
+      "updatedAt": 1779120276830
+    },
+    {
+      "id": "29",
+      "subject": "Phase 4 Task 3：集成 World Info 到 renderer 与 trace artifact",
+      "description": "按 Phase 4 plan Task 3：修改 src/render.ts、src/trace.ts、src/types.ts，新增 tests/render-world-info.test.ts，更新 tests/trace.test.ts。集成 worldInfo 输入、dynamicSlots/outlets merge、@D insertion、trace fields。",
+      "status": "in_progress",
+      "activeForm": "集成 WI renderer trace",
+      "metadata": {
+        "agentType": "senior",
+        "executionStats": {
+          "startedAt": 1779120279947,
           "inputTokens": 0,
           "outputTokens": 0
         }
@@ -39,21 +60,7 @@
       "blocks": [],
       "blockedBy": [],
       "createdAt": 1779118259595,
-      "updatedAt": 1779119293331
-    },
-    {
-      "id": "29",
-      "subject": "Phase 4 Task 3：集成 World Info 到 renderer 与 trace artifact",
-      "description": "按 Phase 4 plan Task 3：修改 src/render.ts、src/trace.ts、src/types.ts，新增 tests/render-world-info.test.ts，更新 tests/trace.test.ts。集成 worldInfo 输入、dynamicSlots/outlets merge、@D insertion、trace fields。",
-      "status": "pending",
-      "activeForm": "集成 WI renderer trace",
-      "metadata": {
-        "agentType": "senior"
-      },
-      "blocks": [],
-      "blockedBy": [],
-      "createdAt": 1779118259595,
-      "updatedAt": 1779118259595
+      "updatedAt": 1779120279948
     },
     {
       "id": "30",

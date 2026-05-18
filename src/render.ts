@@ -6,6 +6,10 @@ import {
   renderMacros,
 } from './macro.js';
 import { resolveActiveNodes } from './profile.js';
+import {
+  activateWorldInfo,
+  createEmptyWorldInfoTrace,
+} from './world-info.js';
 import type {
   ActivePromptNode,
   DynamicPromptSlots,
@@ -20,6 +24,7 @@ import type {
   RenderedNode,
   RuntimeState,
   VariableStore,
+  WorldInfoInput,
 } from './types.js';
 
 // ── public types ────────────────────────────────────────────────
@@ -31,6 +36,7 @@ export type RenderPromptPlanInput = {
   runtimeState?: Partial<RuntimeState>;
   generationType?: GenerationType;
   historyMessages?: PromptMessage[];
+  worldInfo?: WorldInfoInput;
 };
 
 // ── internal helpers ────────────────────────────────────────────
@@ -147,6 +153,43 @@ function buildHookSummary(
   }));
 }
 
+// ── dynamic slot / outlet merge ─────────────────────────────────
+
+function appendText(
+  existing: string | undefined,
+  addition: string | undefined,
+): string | undefined {
+  if (!addition || addition.length === 0) return existing;
+  if (!existing || existing.length === 0) return addition;
+  return `${existing}\n\n${addition}`;
+}
+
+function mergeDynamicSlots(
+  base: DynamicPromptSlots,
+  worldInfoSlots: DynamicPromptSlots,
+): DynamicPromptSlots {
+  const merged: DynamicPromptSlots = { ...base };
+  for (const key of Object.keys(worldInfoSlots)) {
+    const typedKey = key as keyof DynamicPromptSlots;
+    const result = appendText(base[typedKey], worldInfoSlots[typedKey]);
+    if (result !== undefined) {
+      merged[typedKey] = result;
+    }
+  }
+  return merged;
+}
+
+function mergeOutletStores(
+  base: Record<string, string>,
+  worldInfoOutlets: Record<string, string>,
+): Record<string, string> {
+  const merged = { ...base };
+  for (const name of Object.keys(worldInfoOutlets)) {
+    merged[name] = appendText(merged[name], worldInfoOutlets[name]) ?? '';
+  }
+  return merged;
+}
+
 // ── main render function ────────────────────────────────────────
 
 export function renderPromptPlan(
@@ -162,6 +205,8 @@ export function renderPromptPlan(
 
   const activeNodes = resolveActiveNodes(bundle.promptRegistry, profile);
 
+  const historyMessages = input.historyMessages ?? [];
+
   const initialState = createDefaultRuntimeState({
     variables: runtimeStateOverrides?.variables,
     latestUserMessage: runtimeStateOverrides?.latestUserMessage,
@@ -170,10 +215,43 @@ export function renderPromptPlan(
     seed: runtimeStateOverrides?.seed,
   });
 
+  // ── World Info activation ──────────────────────────────────
+
+  const worldInfoResult = input.worldInfo
+    ? activateWorldInfo({
+        entries: input.worldInfo.entries,
+        historyMessages,
+        runtimeState: initialState,
+        settings: input.worldInfo.settings,
+        extraScanText: input.worldInfo.extraScanText,
+      })
+    : {
+        dynamicSlots: {} as DynamicPromptSlots,
+        inChatPrompts: [] as import('./types.js').InChatPromptMessage[],
+        outlets: {} as Record<string, string>,
+        trace: createEmptyWorldInfoTrace(undefined),
+      };
+
+  const dynamicSlotsWithWorldInfo = mergeDynamicSlots(
+    dynamicSlots,
+    worldInfoResult.dynamicSlots,
+  );
+
+  const initialStateWithOutlets: RuntimeState = {
+    ...initialState,
+    variables: {
+      ...initialState.variables,
+      outlets: mergeOutletStores(
+        initialState.variables.outlets,
+        worldInfoResult.outlets,
+      ),
+    },
+  };
+
   const { renderedNodes, allMacroTrace, finalState } = renderActiveNodes(
     activeNodes,
-    dynamicSlots,
-    initialState,
+    dynamicSlotsWithWorldInfo,
+    initialStateWithOutlets,
   );
 
   // Convert to messages — keep empty-content nodes in activeNodes
@@ -194,10 +272,20 @@ export function renderPromptPlan(
       });
     });
 
-  const historyMessages = input.historyMessages ?? [];
+  const combinedInChatPrompts = [
+    ...inChatPrompts,
+    ...worldInfoResult.inChatPrompts,
+  ];
+
   const inChatResult = historyMessages.length > 0
-    ? insertInChatMessages(historyMessages, inChatPrompts)
-    : { messages: inChatMessages, trace: [] };
+    ? insertInChatMessages(historyMessages, combinedInChatPrompts)
+    : {
+        messages: [
+          ...inChatMessages,
+          ...worldInfoResult.inChatPrompts.map((prompt) => prompt.message),
+        ],
+        trace: [],
+      };
   const messages = [...relativeMessages, ...inChatResult.messages];
 
   // Budget
@@ -214,6 +302,7 @@ export function renderPromptPlan(
     budget,
     inChatInsertions: inChatResult.trace,
     regexScripts: summarizeRegexScripts(bundle.runtimeHooks),
+    worldInfo: worldInfoResult.trace,
   };
 
   return {
@@ -224,7 +313,7 @@ export function renderPromptPlan(
     },
     messages,
     activeNodes,
-    dynamicSlots,
+    dynamicSlots: dynamicSlotsWithWorldInfo,
     variablesAfterRender: collectFinalState(finalState),
     budget,
     trace,

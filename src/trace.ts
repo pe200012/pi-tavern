@@ -27,6 +27,9 @@ export function summarizeTrace(plan: PromptPlan): TraceSummary {
     enabledRegexScriptCount: plan.trace.regexScripts.filter(
       (script) => script.enabled,
     ).length,
+    worldInfoActivatedCount: plan.trace.worldInfo.activatedEntryIds.length,
+    worldInfoSkippedCount: plan.trace.worldInfo.skippedEntryIds.length,
+    worldInfoUsedTokens: plan.trace.worldInfo.usedTokens,
   };
 }
 
@@ -41,6 +44,7 @@ export function createTraceArtifact(plan: PromptPlan): TraceArtifact {
     registryDiagnostics: plan.trace.registryDiagnostics,
     budget: plan.budget,
     regexScripts: plan.trace.regexScripts,
+    worldInfo: plan.trace.worldInfo,
   };
 }
 

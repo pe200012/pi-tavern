@@ -292,6 +292,7 @@ export type GenerationTrace = {
   budget: BudgetReport;
   inChatInsertions: InChatInsertionTrace[];
   regexScripts: RegexScriptTrace[];
+  worldInfo: WorldInfoTrace;
 };
 
 export type PromptPlan = {
@@ -320,6 +321,9 @@ export type TraceSummary = {
   usedTokens: number;
   regexScriptCount: number;
   enabledRegexScriptCount: number;
+  worldInfoActivatedCount: number;
+  worldInfoSkippedCount: number;
+  worldInfoUsedTokens: number;
 };
 
 export type TraceNodeSummary = {
@@ -342,6 +346,7 @@ export type TraceArtifact = {
   registryDiagnostics: RegistryDiagnostic[];
   budget: BudgetReport;
   regexScripts: RegexScriptTrace[];
+  worldInfo: WorldInfoTrace;
 };
 
 export type StatusBlockParse = {
