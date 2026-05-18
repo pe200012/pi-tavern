@@ -224,12 +224,33 @@
       "id": "12",
       "subject": "执行计划 Task 5：实现 PromptPlan renderer",
       "description": "按 implementation plan Task 5 创建 src/render.ts 与 tests/render.test.ts，实现 renderPromptPlan、relative/in-chat message classification、trace assembly。",
-      "status": "in_progress",
+      "status": "completed",
       "activeForm": "执行 Task 5 PromptPlan renderer",
       "metadata": {
         "agentType": "senior",
         "executionStats": {
           "startedAt": 1779100489623,
+          "completedAt": 1779101583651,
+          "durationMs": 1094028,
+          "inputTokens": 15991,
+          "outputTokens": 2151
+        }
+      },
+      "blocks": [],
+      "blockedBy": [],
+      "createdAt": 1779097752950,
+      "updatedAt": 1779101583651
+    },
+    {
+      "id": "13",
+      "subject": "执行计划 Task 6：实现 budget allocator",
+      "description": "按 implementation plan Task 6 创建 src/budget.ts 与 tests/budget.test.ts，实现 approximate token counter、BudgetReport、history newest-to-oldest 行为。",
+      "status": "in_progress",
+      "activeForm": "执行 Task 6 budget allocator",
+      "metadata": {
+        "agentType": "senior",
+        "executionStats": {
+          "startedAt": 1779101590093,
           "inputTokens": 0,
           "outputTokens": 0
         }
@@ -237,21 +258,7 @@
       "blocks": [],
       "blockedBy": [],
       "createdAt": 1779097752950,
-      "updatedAt": 1779100489623
-    },
-    {
-      "id": "13",
-      "subject": "执行计划 Task 6：实现 budget allocator",
-      "description": "按 implementation plan Task 6 创建 src/budget.ts 与 tests/budget.test.ts，实现 approximate token counter、BudgetReport、history newest-to-oldest 行为。",
-      "status": "pending",
-      "activeForm": "执行 Task 6 budget allocator",
-      "metadata": {
-        "agentType": "senior"
-      },
-      "blocks": [],
-      "blockedBy": [],
-      "createdAt": 1779097752950,
-      "updatedAt": 1779097752950
+      "updatedAt": 1779101590093
     },
     {
       "id": "14",

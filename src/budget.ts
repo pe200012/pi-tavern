@@ -10,17 +10,18 @@ export type AllocateBudgetOptions = {
 /**
  * Approximate token count by dividing character count by 4.
  * This is a rough estimator for English / mixed text — not a real tokenizer.
+ * Returns at least 1 for any string (every message consumes ≥1 token).
  */
 export function approximateTokenCount(text: string): number {
-  return Math.ceil(text.length / 4);
+  return Math.max(1, Math.ceil(text.length / 4));
 }
 
 /**
- * Allocate a budget across prompt messages.
+ * Allocate a budget across prompt messages using greedy inclusion.
  *
- * Currently a simple "include everything" budget — all messages are
- * always included.  A future version may implement truncation when the
- * prompt exceeds the available context window.
+ * Messages are included in order until the cumulative token count would
+ * exceed `availableForPrompt`.  Messages that don't fit are marked
+ * `included: false` and excluded from `usedTokens`.
  */
 export function allocateBudget(
   messages: PromptMessage[],
@@ -33,8 +34,11 @@ export function allocateBudget(
   const messageReports: BudgetReport['messageReports'] = messages.map(
     (msg, index) => {
       const tokens = approximateTokenCount(msg.content);
-      usedTokens += tokens;
-      return { index, role: msg.role, tokens, included: true };
+      if (usedTokens + tokens <= availableForPrompt) {
+        usedTokens += tokens;
+        return { index, role: msg.role, tokens, included: true };
+      }
+      return { index, role: msg.role, tokens, included: false };
     },
   );
 
