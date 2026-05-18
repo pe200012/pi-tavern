@@ -1,4 +1,66 @@
 {
-  "nextId": 22,
-  "tasks": []
+  "nextId": 26,
+  "tasks": [
+    {
+      "id": "22",
+      "subject": "Phase 3 Task 1：实现 in-chat insertion helper",
+      "description": "按 Phase 3 plan Task 1 修改 src/types.ts，新增 src/in-chat.ts 和 tests/in-chat.test.ts，实现 depth 0/1/2 插入、role sort、order sort。",
+      "status": "in_progress",
+      "activeForm": "实现 in-chat helper",
+      "metadata": {
+        "agentType": "senior",
+        "executionStats": {
+          "startedAt": 1779114399202,
+          "inputTokens": 0,
+          "outputTokens": 0
+        }
+      },
+      "blocks": [],
+      "blockedBy": [],
+      "createdAt": 1779114390568,
+      "updatedAt": 1779114399202
+    },
+    {
+      "id": "23",
+      "subject": "Phase 3 Task 2：集成 in-chat insertion 到 renderer",
+      "description": "按 Phase 3 plan Task 2 修改 src/render.ts/src/types.ts/tests/render.test.ts，支持 historyMessages，记录 inChatInsertions，并用双人成行 profile 100001 验证深度 2 插入。",
+      "status": "pending",
+      "activeForm": "集成 in-chat renderer",
+      "metadata": {
+        "agentType": "senior"
+      },
+      "blocks": [],
+      "blockedBy": [],
+      "createdAt": 1779114390568,
+      "updatedAt": 1779114390568
+    },
+    {
+      "id": "24",
+      "subject": "Phase 3 Task 3：实现 regex metadata trace",
+      "description": "按 Phase 3 plan Task 3 修改 src/types.ts/src/render.ts/src/trace.ts，新增 src/regex.ts/tests/regex.test.ts，并更新 tests/trace.test.ts。",
+      "status": "pending",
+      "activeForm": "实现 regex trace",
+      "metadata": {
+        "agentType": "senior"
+      },
+      "blocks": [],
+      "blockedBy": [],
+      "createdAt": 1779114390568,
+      "updatedAt": 1779114390568
+    },
+    {
+      "id": "25",
+      "subject": "Phase 3 Task 4：更新 exports 与文档结果",
+      "description": "按 Phase 3 plan Task 4 修改 src/index.ts 与设计 spec，运行完整验证并追加 Phase 3 Implementation Results。",
+      "status": "pending",
+      "activeForm": "更新 Phase 3 exports/docs",
+      "metadata": {
+        "agentType": "senior"
+      },
+      "blocks": [],
+      "blockedBy": [],
+      "createdAt": 1779114390568,
+      "updatedAt": 1779114390568
+    }
+  ]
 }

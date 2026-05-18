@@ -230,6 +230,27 @@ export type PromptMessage = {
   slot: 'relative' | 'in-chat';
 };
 
+export type InChatPromptMessage = {
+  message: PromptMessage;
+  depth: number;
+  order: number;
+  role: NormalizedRole;
+};
+
+export type InChatInsertionTrace = {
+  sourceNodeIds: PromptId[];
+  depth: number;
+  order: number;
+  role: NormalizedRole;
+  insertIndex: number;
+  contentLength: number;
+};
+
+export type InChatInsertionResult = {
+  messages: PromptMessage[];
+  trace: InChatInsertionTrace[];
+};
+
 export type BudgetReport = {
   maxContextTokens: number;
   responseReserveTokens: number;
@@ -254,6 +275,7 @@ export type GenerationTrace = {
     enabled: boolean;
   }>;
   budget: BudgetReport;
+  inChatInsertions?: InChatInsertionTrace[];
 };
 
 export type PromptPlan = {
