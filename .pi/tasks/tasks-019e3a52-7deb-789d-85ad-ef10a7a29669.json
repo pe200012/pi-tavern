@@ -245,12 +245,33 @@
       "id": "13",
       "subject": "执行计划 Task 6：实现 budget allocator",
       "description": "按 implementation plan Task 6 创建 src/budget.ts 与 tests/budget.test.ts，实现 approximate token counter、BudgetReport、history newest-to-oldest 行为。",
-      "status": "in_progress",
+      "status": "completed",
       "activeForm": "执行 Task 6 budget allocator",
       "metadata": {
         "agentType": "senior",
         "executionStats": {
           "startedAt": 1779101590093,
+          "completedAt": 1779101904601,
+          "durationMs": 314508,
+          "inputTokens": 9764,
+          "outputTokens": 1400
+        }
+      },
+      "blocks": [],
+      "blockedBy": [],
+      "createdAt": 1779097752950,
+      "updatedAt": 1779101904602
+    },
+    {
+      "id": "14",
+      "subject": "执行计划 Task 7：实现 CLI export",
+      "description": "按 implementation plan Task 7 创建 src/cli.ts 与 tests/cli.test.ts，实现 preset2agent CLI 输出 .preset2agent/xiajin-plan.json。",
+      "status": "in_progress",
+      "activeForm": "执行 Task 7 CLI export",
+      "metadata": {
+        "agentType": "senior",
+        "executionStats": {
+          "startedAt": 1779101913721,
           "inputTokens": 0,
           "outputTokens": 0
         }
@@ -258,21 +279,7 @@
       "blocks": [],
       "blockedBy": [],
       "createdAt": 1779097752950,
-      "updatedAt": 1779101590093
-    },
-    {
-      "id": "14",
-      "subject": "执行计划 Task 7：实现 CLI export",
-      "description": "按 implementation plan Task 7 创建 src/cli.ts 与 tests/cli.test.ts，实现 preset2agent CLI 输出 .preset2agent/xiajin-plan.json。",
-      "status": "pending",
-      "activeForm": "执行 Task 7 CLI export",
-      "metadata": {
-        "agentType": "senior"
-      },
-      "blocks": [],
-      "blockedBy": [],
-      "createdAt": 1779097752950,
-      "updatedAt": 1779097752950
+      "updatedAt": 1779101913722
     },
     {
       "id": "15",
