@@ -510,3 +510,48 @@ A design-complete Preset2Agent MVP satisfies these checks:
 4. RawContentPolicy 是否作为 IR 的必选部分进入第一版 schema，并默认保留源模块 as-is？
 
 用户确认后，下一步进入 implementation plan。
+
+## Implementation Results
+
+### Implemented files
+
+src/types.ts, src/parser.ts, src/profile.ts, src/macro.ts, src/render.ts, src/budget.ts, src/cli.ts.
+
+### Verification commands
+
+```bash
+npm run typecheck
+npm test
+npm run build
+npm run preset2agent -- \
+  --preset "夏瑾 双鱼座 Beta 0.40.json" \
+  --profile 100001 \
+  --out .preset2agent/xiajin-plan.json \
+  --latest-user-message "请扩写这一幕。" \
+  --char Haruki \
+  --user User
+```
+
+### Results
+
+- **Typecheck**: passes (0 errors).
+- **Tests**: 80 tests pass across 6 test files (cli, budget, macro, profile, parser, render).
+- **Build**: passes (tsc -p tsconfig.json).
+- **Parser**: reads all three sample JSON files (夏瑾 140 prompts, Hana 152, 双人成行 233).
+- **Profile resolution**: 夏瑾 32 active, Hana 77 active, 双人成行 76 active + 1 in-chat prompt.
+- **Macro renderer**: records setvar/getvar/random/trim/comment/template events.
+- **CLI**: exports `.preset2agent/xiajin-plan.json` without errors.
+
+### Plan shape verification
+
+```json
+{
+  "profileId": 100001,
+  "activeNodes": 32,
+  "messages": 21,
+  "macroEventsAtLeast11": true,
+  "wordsCloud": "不少于1000"
+}
+```
+
+All acceptance criteria from the design doc are satisfied for the Phase 1 MVP.

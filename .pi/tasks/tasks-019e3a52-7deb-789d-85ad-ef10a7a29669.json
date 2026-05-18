@@ -266,12 +266,33 @@
       "id": "14",
       "subject": "执行计划 Task 7：实现 CLI export",
       "description": "按 implementation plan Task 7 创建 src/cli.ts 与 tests/cli.test.ts，实现 preset2agent CLI 输出 .preset2agent/xiajin-plan.json。",
-      "status": "in_progress",
+      "status": "completed",
       "activeForm": "执行 Task 7 CLI export",
       "metadata": {
         "agentType": "senior",
         "executionStats": {
           "startedAt": 1779101913721,
+          "completedAt": 1779102591175,
+          "durationMs": 677454,
+          "inputTokens": 14463,
+          "outputTokens": 2070
+        }
+      },
+      "blocks": [],
+      "blockedBy": [],
+      "createdAt": 1779097752950,
+      "updatedAt": 1779102591177
+    },
+    {
+      "id": "15",
+      "subject": "执行计划 Task 8：最终验证与文档更新",
+      "description": "按 implementation plan Task 8 更新 src/index.ts public exports，运行 typecheck/test/build/CLI 验证，更新 spec Implementation Results。",
+      "status": "in_progress",
+      "activeForm": "执行 Task 8 最终验证",
+      "metadata": {
+        "agentType": "senior",
+        "executionStats": {
+          "startedAt": 1779102624535,
           "inputTokens": 0,
           "outputTokens": 0
         }
@@ -279,21 +300,7 @@
       "blocks": [],
       "blockedBy": [],
       "createdAt": 1779097752950,
-      "updatedAt": 1779101913722
-    },
-    {
-      "id": "15",
-      "subject": "执行计划 Task 8：最终验证与文档更新",
-      "description": "按 implementation plan Task 8 更新 src/index.ts public exports，运行 typecheck/test/build/CLI 验证，更新 spec Implementation Results。",
-      "status": "pending",
-      "activeForm": "执行 Task 8 最终验证",
-      "metadata": {
-        "agentType": "senior"
-      },
-      "blocks": [],
-      "blockedBy": [],
-      "createdAt": 1779097752950,
-      "updatedAt": 1779097752950
+      "updatedAt": 1779102624535
     }
   ]
 }
