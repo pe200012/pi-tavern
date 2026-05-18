@@ -47,12 +47,33 @@
       "id": "19",
       "subject": "Phase 2 Task 3：添加 CLI trace export",
       "description": "按 Phase 2 plan Task 3 修改 src/cli.ts 和 tests/cli.test.ts，新增 --trace-out 输出 TraceArtifact JSON，保持 PromptPlan export 行为不变。",
-      "status": "in_progress",
+      "status": "completed",
       "activeForm": "添加 CLI trace export",
       "metadata": {
         "agentType": "senior",
         "executionStats": {
           "startedAt": 1779112898900,
+          "completedAt": 1779113261641,
+          "durationMs": 362741,
+          "inputTokens": 159033,
+          "outputTokens": 1563
+        }
+      },
+      "blocks": [],
+      "blockedBy": [],
+      "createdAt": 1779111452501,
+      "updatedAt": 1779113261642
+    },
+    {
+      "id": "20",
+      "subject": "Phase 2 Task 4：更新 public exports 与文档结果",
+      "description": "按 Phase 2 plan Task 4 修改 src/index.ts 和 docs/superpowers/specs/2026-05-18-preset2agent-design.md，导出 trace/output-parser，运行完整验证并追加 Phase 2 Implementation Results。",
+      "status": "in_progress",
+      "activeForm": "更新 exports 与文档",
+      "metadata": {
+        "agentType": "senior",
+        "executionStats": {
+          "startedAt": 1779113270796,
           "inputTokens": 0,
           "outputTokens": 0
         }
@@ -60,21 +81,7 @@
       "blocks": [],
       "blockedBy": [],
       "createdAt": 1779111452501,
-      "updatedAt": 1779112898900
-    },
-    {
-      "id": "20",
-      "subject": "Phase 2 Task 4：更新 public exports 与文档结果",
-      "description": "按 Phase 2 plan Task 4 修改 src/index.ts 和 docs/superpowers/specs/2026-05-18-preset2agent-design.md，导出 trace/output-parser，运行完整验证并追加 Phase 2 Implementation Results。",
-      "status": "pending",
-      "activeForm": "更新 exports 与文档",
-      "metadata": {
-        "agentType": "senior"
-      },
-      "blocks": [],
-      "blockedBy": [],
-      "createdAt": 1779111452501,
-      "updatedAt": 1779111452501
+      "updatedAt": 1779113270796
     }
   ]
 }

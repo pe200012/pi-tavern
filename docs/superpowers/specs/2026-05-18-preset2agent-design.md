@@ -555,3 +555,41 @@ npm run preset2agent -- \
 ```
 
 All acceptance criteria from the design doc are satisfied for the Phase 1 MVP.
+
+### Phase 2 Trace + OutputParser
+
+Implemented files:
+
+- `src/trace.ts`
+- `src/output-parser.ts`
+- `tests/trace.test.ts`
+- `tests/output-parser.test.ts`
+
+Verification commands:
+
+```bash
+npm run typecheck
+npm test
+npm run build
+npm run preset2agent -- --preset "夏瑾 双鱼座 Beta 0.40.json" --profile 100001 --out .preset2agent/phase2-plan.json --trace-out .preset2agent/phase2-trace.json --latest-user-message "请扩写这一幕。" --char Haruki --user User
+```
+
+Results:
+
+- Trace artifact export records active node order, macro timeline, hook summary, registry diagnostics, and budget report.
+- OutputParser extracts XML-style StatusBlock sections.
+- OutputParser extracts action options after action headings.
+- OutputParser extracts local/global variable patch macros.
+- CLI writes both PromptPlan JSON and TraceArtifact JSON when `--trace-out` is provided.
+
+Phase 2 trace shape verification:
+
+```json
+{
+  "planProfileId": 100001,
+  "planActiveNodes": 32,
+  "traceVersion": 1,
+  "traceActiveNodes": 32,
+  "traceMacroEvents": 34
+}
+```
