@@ -251,6 +251,17 @@ export type InChatInsertionResult = {
   trace: InChatInsertionTrace[];
 };
 
+export type RegexScriptTrace = {
+  id: string;
+  name: string;
+  enabled: boolean;
+  placement: number[];
+  promptOnly: boolean;
+  markdownOnly: boolean;
+  findRegexLength: number;
+  replaceStringLength: number;
+};
+
 export type BudgetReport = {
   maxContextTokens: number;
   responseReserveTokens: number;
@@ -276,6 +287,7 @@ export type GenerationTrace = {
   }>;
   budget: BudgetReport;
   inChatInsertions: InChatInsertionTrace[];
+  regexScripts: RegexScriptTrace[];
 };
 
 export type PromptPlan = {
@@ -302,6 +314,8 @@ export type TraceSummary = {
   hookCount: number;
   registryDiagnosticCount: number;
   usedTokens: number;
+  regexScriptCount: number;
+  enabledRegexScriptCount: number;
 };
 
 export type TraceNodeSummary = {
@@ -323,6 +337,7 @@ export type TraceArtifact = {
   hookSummary: GenerationTrace['hookSummary'];
   registryDiagnostics: RegistryDiagnostic[];
   budget: BudgetReport;
+  regexScripts: RegexScriptTrace[];
 };
 
 export type StatusBlockParse = {

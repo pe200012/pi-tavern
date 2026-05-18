@@ -42,6 +42,10 @@ describe('createTraceArtifact', () => {
     expect(artifact.summary.macroEventCount).toBe(plan.trace.macroTrace.length);
     expect(artifact.summary.setvarCount).toBeGreaterThan(0);
     expect(artifact.summary.getvarCount).toBeGreaterThan(0);
+    expect(artifact.summary.regexScriptCount).toBe(9);
+    expect(artifact.summary.enabledRegexScriptCount).toBe(8);
+    expect(artifact.regexScripts).toHaveLength(9);
+    expect(artifact.regexScripts[0]!.name).toBe('【云瑾】包裹最新指示');
     expect(artifact.activeNodeOrder).toHaveLength(32);
     expect(
       artifact.activeNodeOrder.slice(0, 5).map((node) => node.name),

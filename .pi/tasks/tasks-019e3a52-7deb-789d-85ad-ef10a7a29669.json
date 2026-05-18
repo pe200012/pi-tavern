@@ -26,12 +26,33 @@
       "id": "23",
       "subject": "Phase 3 Task 2：集成 in-chat insertion 到 renderer",
       "description": "按 Phase 3 plan Task 2 修改 src/render.ts/src/types.ts/tests/render.test.ts，支持 historyMessages，记录 inChatInsertions，并用双人成行 profile 100001 验证深度 2 插入。",
-      "status": "in_progress",
+      "status": "completed",
       "activeForm": "集成 in-chat renderer",
       "metadata": {
         "agentType": "senior",
         "executionStats": {
           "startedAt": 1779114974096,
+          "completedAt": 1779115723828,
+          "durationMs": 749732,
+          "inputTokens": 10782,
+          "outputTokens": 2072
+        }
+      },
+      "blocks": [],
+      "blockedBy": [],
+      "createdAt": 1779114390568,
+      "updatedAt": 1779115723829
+    },
+    {
+      "id": "24",
+      "subject": "Phase 3 Task 3：实现 regex metadata trace",
+      "description": "按 Phase 3 plan Task 3 修改 src/types.ts/src/render.ts/src/trace.ts，新增 src/regex.ts/tests/regex.test.ts，并更新 tests/trace.test.ts。",
+      "status": "in_progress",
+      "activeForm": "实现 regex trace",
+      "metadata": {
+        "agentType": "senior",
+        "executionStats": {
+          "startedAt": 1779115730432,
           "inputTokens": 0,
           "outputTokens": 0
         }
@@ -39,21 +60,7 @@
       "blocks": [],
       "blockedBy": [],
       "createdAt": 1779114390568,
-      "updatedAt": 1779114974097
-    },
-    {
-      "id": "24",
-      "subject": "Phase 3 Task 3：实现 regex metadata trace",
-      "description": "按 Phase 3 plan Task 3 修改 src/types.ts/src/render.ts/src/trace.ts，新增 src/regex.ts/tests/regex.test.ts，并更新 tests/trace.test.ts。",
-      "status": "pending",
-      "activeForm": "实现 regex trace",
-      "metadata": {
-        "agentType": "senior"
-      },
-      "blocks": [],
-      "blockedBy": [],
-      "createdAt": 1779114390568,
-      "updatedAt": 1779114390568
+      "updatedAt": 1779115730432
     },
     {
       "id": "25",

@@ -1,5 +1,6 @@
 import { allocateBudget, approximateTokenCount } from './budget.js';
 import { createInChatPrompt, insertInChatMessages } from './in-chat.js';
+import { summarizeRegexScripts } from './regex.js';
 import {
   createDefaultRuntimeState,
   renderMacros,
@@ -212,6 +213,7 @@ export function renderPromptPlan(
     hookSummary: buildHookSummary(bundle),
     budget,
     inChatInsertions: inChatResult.trace,
+    regexScripts: summarizeRegexScripts(bundle.runtimeHooks),
   };
 
   return {

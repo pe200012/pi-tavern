@@ -23,6 +23,10 @@ export function summarizeTrace(plan: PromptPlan): TraceSummary {
     hookCount: plan.trace.hookSummary.length,
     registryDiagnosticCount: plan.trace.registryDiagnostics.length,
     usedTokens: plan.budget.usedTokens,
+    regexScriptCount: plan.trace.regexScripts.length,
+    enabledRegexScriptCount: plan.trace.regexScripts.filter(
+      (script) => script.enabled,
+    ).length,
   };
 }
 
@@ -36,6 +40,7 @@ export function createTraceArtifact(plan: PromptPlan): TraceArtifact {
     hookSummary: plan.trace.hookSummary,
     registryDiagnostics: plan.trace.registryDiagnostics,
     budget: plan.budget,
+    regexScripts: plan.trace.regexScripts,
   };
 }
 
