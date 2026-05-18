@@ -26,12 +26,33 @@
       "id": "18",
       "subject": "Phase 2 Task 2：实现 OutputParser",
       "description": "按 Phase 2 plan Task 2 修改 src/types.ts，新增 src/output-parser.ts 和 tests/output-parser.test.ts，解析 StatusBlock、action options、setvar/setglobalvar variable patches，并通过 parser/typecheck 测试。",
-      "status": "in_progress",
+      "status": "completed",
       "activeForm": "实现 OutputParser",
       "metadata": {
         "agentType": "senior",
         "executionStats": {
           "startedAt": 1779111892433,
+          "completedAt": 1779112889017,
+          "durationMs": 996584,
+          "inputTokens": 14597,
+          "outputTokens": 3187
+        }
+      },
+      "blocks": [],
+      "blockedBy": [],
+      "createdAt": 1779111452501,
+      "updatedAt": 1779112889018
+    },
+    {
+      "id": "19",
+      "subject": "Phase 2 Task 3：添加 CLI trace export",
+      "description": "按 Phase 2 plan Task 3 修改 src/cli.ts 和 tests/cli.test.ts，新增 --trace-out 输出 TraceArtifact JSON，保持 PromptPlan export 行为不变。",
+      "status": "in_progress",
+      "activeForm": "添加 CLI trace export",
+      "metadata": {
+        "agentType": "senior",
+        "executionStats": {
+          "startedAt": 1779112898900,
           "inputTokens": 0,
           "outputTokens": 0
         }
@@ -39,21 +60,7 @@
       "blocks": [],
       "blockedBy": [],
       "createdAt": 1779111452501,
-      "updatedAt": 1779111892433
-    },
-    {
-      "id": "19",
-      "subject": "Phase 2 Task 3：添加 CLI trace export",
-      "description": "按 Phase 2 plan Task 3 修改 src/cli.ts 和 tests/cli.test.ts，新增 --trace-out 输出 TraceArtifact JSON，保持 PromptPlan export 行为不变。",
-      "status": "pending",
-      "activeForm": "添加 CLI trace export",
-      "metadata": {
-        "agentType": "senior"
-      },
-      "blocks": [],
-      "blockedBy": [],
-      "createdAt": 1779111452501,
-      "updatedAt": 1779111452501
+      "updatedAt": 1779112898900
     },
     {
       "id": "20",
