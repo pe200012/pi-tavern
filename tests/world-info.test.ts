@@ -943,7 +943,7 @@ describe('activateWorldInfo', () => {
     expect(prompt.role).toBe('assistant');
   });
 
-  it('routes outlet entries into outlets grouped by outlet name and sorted by order ascending', () => {
+  it('routes outlet entries into outlets grouped by outlet name with SillyTavern ordering', () => {
     const result = activateWorldInfo({
       entries: [
         entry({
@@ -974,8 +974,8 @@ describe('activateWorldInfo', () => {
       historyMessages: [msg('user', 'test')],
       runtimeState: runtimeState(),
     });
-    // facts: "second" (order 10) then "first" (order 20)
-    expect(result.outlets.facts).toBe('second\n\nfirst');
+    // outlet buckets keep SillyTavern sorted iteration order and use single-newline joins.
+    expect(result.outlets.facts).toBe('first\nsecond');
     expect(result.outlets.other).toBe('other');
   });
 
@@ -1071,7 +1071,7 @@ describe('activateWorldInfo', () => {
     expect(result.inChatPrompts[1]!.message.content).toBe('second');
   });
 
-  it('multiple before-char-defs entries concatenate with newlines sorted by order', () => {
+  it('multiple before-char-defs entries concatenate with SillyTavern prompt order', () => {
     const result = activateWorldInfo({
       entries: [
         entry({
@@ -1092,7 +1092,7 @@ describe('activateWorldInfo', () => {
       historyMessages: [msg('user', 'test')],
       runtimeState: runtimeState(),
     });
-    expect(result.dynamicSlots.worldInfoBefore).toBe('first\n\nsecond');
+    expect(result.dynamicSlots.worldInfoBefore).toBe('first\nsecond');
   });
 
   // ── Seraphina integration ─────────────────────────────────
@@ -1157,7 +1157,7 @@ describe('activateWorldInfo', () => {
 describe('routeWorldInfoEntries', () => {
   const settings = DEFAULT_WORLD_INFO_SETTINGS;
 
-  it('groups outlet entries and sorts by order ascending', () => {
+  it('groups outlet entries with SillyTavern outlet order', () => {
     const result = routeWorldInfoEntries({
       entries: [
         {
@@ -1183,7 +1183,61 @@ describe('routeWorldInfoEntries', () => {
       ],
       settings,
     });
-    expect(result.outlets.test).toBe('low\n\nhigh');
+    expect(result.outlets.test).toBe('high\nlow');
+  });
+
+  it('keeps same-order outlet ties stable and reverses same-order in-chat prepend buckets', () => {
+    const result = routeWorldInfoEntries({
+      entries: [
+        {
+          entry: entry({
+            id: 'out-a',
+            content: 'out A',
+            position: 'outlet',
+            outletName: 'same',
+            order: 100,
+          }),
+          tokenCount: 1,
+        },
+        {
+          entry: entry({
+            id: 'out-b',
+            content: 'out B',
+            position: 'outlet',
+            outletName: 'same',
+            order: 100,
+          }),
+          tokenCount: 1,
+        },
+        {
+          entry: entry({
+            id: 'chat-a',
+            content: 'chat A',
+            position: 'in-chat',
+            role: 'system',
+            order: 100,
+          }),
+          tokenCount: 1,
+        },
+        {
+          entry: entry({
+            id: 'chat-b',
+            content: 'chat B',
+            position: 'in-chat',
+            role: 'system',
+            order: 100,
+          }),
+          tokenCount: 1,
+        },
+      ],
+      settings,
+    });
+
+    expect(result.outlets.same).toBe('out A\nout B');
+    expect(result.inChatPrompts.map((prompt) => prompt.message.content)).toEqual([
+      'chat B',
+      'chat A',
+    ]);
   });
 
   it('concatenates multiple before-char-defs entries', () => {
@@ -1210,7 +1264,7 @@ describe('routeWorldInfoEntries', () => {
       ],
       settings,
     });
-    expect(result.dynamicSlots.worldInfoBefore).toBe('B\n\nA');
+    expect(result.dynamicSlots.worldInfoBefore).toBe('B\nA');
   });
 
   it('produces routing trace for each entry', () => {

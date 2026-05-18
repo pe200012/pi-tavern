@@ -1,3 +1,9 @@
 node_modules
 .preset2agent/
 dist/
+.external/
+.audit/st/*.json
+.audit/st/*.jsonl
+.audit/st/*.log
+.audit/st/*.pid
+.audit/st/*.txt

@@ -414,6 +414,231 @@ describe('empty renderedContent filtering', () => {
 // ── in-chat history insertion ───────────────────────────────────
 
 describe('renderPromptPlan in-chat history insertion', () => {
+  it('places chat history at the chatHistory marker when history is provided', () => {
+    const raw = {
+      prompts: [
+        {
+          identifier: 'pre',
+          name: 'Before history',
+          role: 'user' as const,
+          content: 'before history',
+          enabled: true,
+        },
+        {
+          identifier: 'chatHistory',
+          name: 'Chat History',
+          role: 'user' as const,
+          content: '',
+          marker: true,
+          enabled: true,
+        },
+        {
+          identifier: 'post',
+          name: 'After history',
+          role: 'user' as const,
+          content: 'after history',
+          enabled: true,
+        },
+      ],
+      prompt_order: [
+        {
+          character_id: 100001,
+          order: [
+            { identifier: 'pre', enabled: true },
+            { identifier: 'chatHistory', enabled: true },
+            { identifier: 'post', enabled: true },
+          ],
+        },
+      ],
+    };
+    const bundle = parsePreset(raw, { sourcePath: 'chat-history-anchor.json' });
+    const profile = selectPromptOrderProfile(bundle.promptOrderProfiles, {
+      characterId: 100001,
+    });
+
+    const plan = renderPromptPlan({
+      bundle,
+      profile,
+      historyMessages: [
+        { role: 'assistant', content: 'first message', sourceNodeIds: ['history:first'], slot: 'relative' },
+        { role: 'user', content: 'latest user', sourceNodeIds: ['history:user'], slot: 'relative' },
+      ],
+    });
+
+    expect(plan.messages.map((m) => m.content)).toEqual([
+      'before history',
+      'first message',
+      'latest user',
+      'after history',
+    ]);
+    expect(plan.activeNodes.map((n) => n.node.identifier)).toContain('chatHistory');
+  });
+
+  it('appends chat history after relative prompts when no chatHistory marker exists', () => {
+    const raw = {
+      prompts: [
+        {
+          identifier: 'pre',
+          name: 'Before history',
+          role: 'user' as const,
+          content: 'before history',
+          enabled: true,
+        },
+        {
+          identifier: 'post',
+          name: 'After history',
+          role: 'user' as const,
+          content: 'after history',
+          enabled: true,
+        },
+      ],
+      prompt_order: [
+        {
+          character_id: 100001,
+          order: [
+            { identifier: 'pre', enabled: true },
+            { identifier: 'post', enabled: true },
+          ],
+        },
+      ],
+    };
+    const bundle = parsePreset(raw, { sourcePath: 'no-chat-history-anchor.json' });
+    const profile = selectPromptOrderProfile(bundle.promptOrderProfiles, {
+      characterId: 100001,
+    });
+
+    const plan = renderPromptPlan({
+      bundle,
+      profile,
+      historyMessages: [
+        { role: 'assistant', content: 'first message', sourceNodeIds: ['history:first'], slot: 'relative' },
+        { role: 'user', content: 'latest user', sourceNodeIds: ['history:user'], slot: 'relative' },
+      ],
+    });
+
+    expect(plan.messages.map((m) => m.content)).toEqual([
+      'before history',
+      'after history',
+      'first message',
+      'latest user',
+    ]);
+  });
+
+  it('places in-chat insertions inside the history block at the chatHistory marker', () => {
+    const raw = {
+      prompts: [
+        {
+          identifier: 'pre',
+          name: 'Before history',
+          role: 'user' as const,
+          content: 'before history',
+          enabled: true,
+        },
+        {
+          identifier: 'chatHistory',
+          name: 'Chat History',
+          role: 'user' as const,
+          content: '',
+          marker: true,
+          enabled: true,
+        },
+        {
+          identifier: 'style',
+          name: 'In-chat style',
+          role: 'system' as const,
+          content: 'inserted style',
+          enabled: true,
+          injection_position: 1,
+          injection_depth: 1,
+          injection_order: 5,
+        },
+        {
+          identifier: 'post',
+          name: 'After history',
+          role: 'user' as const,
+          content: 'after history',
+          enabled: true,
+        },
+      ],
+      prompt_order: [
+        {
+          character_id: 100001,
+          order: [
+            { identifier: 'pre', enabled: true },
+            { identifier: 'chatHistory', enabled: true },
+            { identifier: 'style', enabled: true },
+            { identifier: 'post', enabled: true },
+          ],
+        },
+      ],
+    };
+    const bundle = parsePreset(raw, { sourcePath: 'chat-history-in-chat.json' });
+    const profile = selectPromptOrderProfile(bundle.promptOrderProfiles, {
+      characterId: 100001,
+    });
+
+    const plan = renderPromptPlan({
+      bundle,
+      profile,
+      historyMessages: [
+        { role: 'assistant', content: 'first message', sourceNodeIds: ['history:first'], slot: 'relative' },
+        { role: 'user', content: 'latest user', sourceNodeIds: ['history:user'], slot: 'relative' },
+      ],
+    });
+
+    expect(plan.messages.map((m) => m.content)).toEqual([
+      'before history',
+      'first message',
+      'inserted style',
+      'latest user',
+      'after history',
+    ]);
+    expect(plan.trace.inChatInsertions).toMatchObject([
+      {
+        sourceNodeIds: ['style'],
+        depth: 1,
+        order: 5,
+        role: 'system',
+        insertIndex: 1,
+      },
+    ]);
+  });
+
+  it('normalizes dynamic slot line endings in payload messages while preserving raw dynamicSlots', () => {
+    const raw = {
+      prompts: [
+        {
+          identifier: 'charDescription',
+          name: 'Char Description',
+          role: 'user' as const,
+          content: '',
+          marker: true,
+          enabled: true,
+        },
+      ],
+      prompt_order: [
+        {
+          character_id: 100001,
+          order: [{ identifier: 'charDescription', enabled: true }],
+        },
+      ],
+    };
+    const bundle = parsePreset(raw, { sourcePath: 'line-ending-slot.json' });
+    const profile = selectPromptOrderProfile(bundle.promptOrderProfiles, {
+      characterId: 100001,
+    });
+
+    const rawSlot = 'line one\r\nline two\rline three';
+    const plan = renderPromptPlan({
+      bundle,
+      profile,
+      dynamicSlots: { charDescription: rawSlot },
+    });
+
+    expect(plan.messages[0]!.content).toBe('line one\nline two\nline three');
+    expect(plan.dynamicSlots.charDescription).toBe(rawSlot);
+  });
+
   it('inserts 双人成行 active in-chat prompt at depth 2 when history is provided', () => {
     const raw = readSamplePreset('duoren');
     const bundle = parsePreset(raw, { sourcePath: sampleFiles.duoren });

@@ -5,6 +5,7 @@ import { parsePreset } from '../src/parser.js';
 import { selectPromptOrderProfile } from '../src/profile.js';
 import { renderPromptPlan } from '../src/render.js';
 import { createTraceArtifact, summarizeTrace } from '../src/trace.js';
+import { DEFAULT_WORLD_INFO_SETTINGS, routeWorldInfoEntries } from '../src/world-info.js';
 import { readSamplePreset, sampleFiles } from './fixtures.js';
 
 // ── helpers ────────────────────────────────────────────────────
@@ -38,9 +39,62 @@ function seraphinaEntries(): WorldInfoEntry[] {
   });
 }
 
+function testEntry(
+  id: string,
+  content: string,
+  order: number,
+  position: WorldInfoEntry['position'] = 'before-char-defs',
+): WorldInfoEntry {
+  return {
+    id,
+    source: 'test',
+    title: id,
+    enabled: true,
+    keys: [id],
+    secondaryKeys: [],
+    selectiveLogic: 'none',
+    caseSensitive: false,
+    matchWholeWords: true,
+    constant: false,
+    probability: 100,
+    order,
+    position,
+    depth: 4,
+    role: 'system',
+    content,
+    preventRecursion: false,
+    nonRecursable: false,
+    delayUntilRecursion: false,
+    recursionLevel: 0,
+    timedEffect: {
+      stickyMessages: 0,
+      cooldownMessages: 0,
+      delayMessages: 0,
+    },
+  };
+}
+
 // ── Test 1: Seraphina + 夏瑾 before/after slots ────────────────
 
 describe('World Info renderer integration: before/after slots', () => {
+  it('routes before-character entries with SillyTavern order and single-newline separators', () => {
+    const routed = routeWorldInfoEntries({
+      settings: { ...DEFAULT_WORLD_INFO_SETTINGS, scanDepth: 1, tokenBudget: 1024 },
+      entries: [
+        { entry: testEntry('alpha', 'Alpha', 100), tokenCount: 1 },
+        { entry: testEntry('beta', 'Beta', 100), tokenCount: 1 },
+        { entry: testEntry('gamma', 'Gamma', 250), tokenCount: 1 },
+      ],
+    });
+
+    expect(routed.dynamicSlots.worldInfoBefore).toBe('Beta\nAlpha\nGamma');
+    expect(routed.routing.map((r) => r.entryId)).toEqual([
+      'beta',
+      'alpha',
+      'gamma',
+    ]);
+  });
+
   it('activates Seraphina world info into 夏瑾 worldInfoBefore/worldInfoAfter marker slots', () => {
     const allEntries = seraphinaEntries();
     const eldoria = allEntries.find((e) => e.title === 'eldoria')!;

@@ -18,6 +18,7 @@ import type {
   MacroTrace,
   NormalizedRole,
   PresetBundle,
+  InChatPromptMessage,
   PromptMessage,
   PromptOrderProfile,
   PromptPlan,
@@ -78,9 +79,28 @@ export function toPromptMessage(node: RenderedNode): PromptMessage {
   const activeNode = node.activeNode;
   return {
     role: normalizeRole(activeNode.node.role),
-    content: node.renderedContent,
+    content: normalizePayloadLineEndings(node.renderedContent),
     sourceNodeIds: [activeNode.node.id],
     slot: activeNode.node.injection.mode,
+  };
+}
+
+/** Normalize line endings for provider payload messages. */
+export function normalizePayloadLineEndings(text: string): string {
+  return text.replace(/\r\n/g, '\n').replace(/\r/g, '\n');
+}
+
+function normalizePromptMessageForPayload(message: PromptMessage): PromptMessage {
+  const content = normalizePayloadLineEndings(message.content);
+  return content === message.content ? message : { ...message, content };
+}
+
+function normalizeInChatPromptForPayload(
+  prompt: InChatPromptMessage,
+): InChatPromptMessage {
+  return {
+    ...prompt,
+    message: normalizePromptMessageForPayload(prompt.message),
   };
 }
 
@@ -190,6 +210,39 @@ function mergeOutletStores(
   return merged;
 }
 
+function isChatHistoryAnchor(message: PromptMessage): boolean {
+  return message.sourceNodeIds.includes('chatHistory');
+}
+
+function assembleMessagesWithHistoryAnchor(
+  relativeMessagesIncludingEmpty: PromptMessage[],
+  historyBlockMessages: PromptMessage[],
+): PromptMessage[] {
+  const hasChatHistoryAnchor = relativeMessagesIncludingEmpty.some(isChatHistoryAnchor);
+
+  if (!hasChatHistoryAnchor) {
+    return [
+      ...relativeMessagesIncludingEmpty.filter((message) => message.content.length > 0),
+      ...historyBlockMessages,
+    ];
+  }
+
+  const messages: PromptMessage[] = [];
+
+  for (const message of relativeMessagesIncludingEmpty) {
+    if (isChatHistoryAnchor(message)) {
+      messages.push(...historyBlockMessages);
+      continue;
+    }
+
+    if (message.content.length > 0) {
+      messages.push(message);
+    }
+  }
+
+  return messages;
+}
+
 // ── main render function ────────────────────────────────────────
 
 export function renderPromptPlan(
@@ -205,7 +258,9 @@ export function renderPromptPlan(
 
   const activeNodes = resolveActiveNodes(bundle.promptRegistry, profile);
 
-  const historyMessages = input.historyMessages ?? [];
+  const historyMessages = (input.historyMessages ?? []).map(
+    normalizePromptMessageForPayload,
+  );
 
   const initialState = createDefaultRuntimeState({
     variables: runtimeStateOverrides?.variables,
@@ -227,7 +282,7 @@ export function renderPromptPlan(
       })
     : {
         dynamicSlots: {} as DynamicPromptSlots,
-        inChatPrompts: [] as import('./types.js').InChatPromptMessage[],
+        inChatPrompts: [] as InChatPromptMessage[],
         outlets: {} as Record<string, string>,
         trace: createEmptyWorldInfoTrace(undefined),
       };
@@ -258,9 +313,8 @@ export function renderPromptPlan(
   // so trace is honest, but exclude them from the final message list.
   const allMessages = renderedNodes.map(toPromptMessage);
   const nonEmptyMessages = allMessages.filter((m) => m.content.length > 0);
-  const relativeMessages = nonEmptyMessages.filter((message) => message.slot === 'relative');
-  const inChatMessages = nonEmptyMessages.filter((message) => message.slot === 'in-chat');
-
+  const relativeMessagesIncludingEmpty = allMessages.filter((message) => message.slot === 'relative');
+  const relativeMessages = relativeMessagesIncludingEmpty.filter((message) => message.content.length > 0);
   const inChatPrompts = renderedNodes
     .map((node) => ({ node, message: toPromptMessage(node) }))
     .filter((item) => item.message.content.length > 0 && item.message.slot === 'in-chat')
@@ -275,18 +329,17 @@ export function renderPromptPlan(
   const combinedInChatPrompts = [
     ...inChatPrompts,
     ...worldInfoResult.inChatPrompts,
-  ];
+  ].map(normalizeInChatPromptForPayload);
 
   const inChatResult = historyMessages.length > 0
     ? insertInChatMessages(historyMessages, combinedInChatPrompts)
     : {
-        messages: [
-          ...inChatMessages,
-          ...worldInfoResult.inChatPrompts.map((prompt) => prompt.message),
-        ],
+        messages: combinedInChatPrompts.map((prompt) => prompt.message),
         trace: [],
       };
-  const messages = [...relativeMessages, ...inChatResult.messages];
+  const messages = historyMessages.length > 0
+    ? assembleMessagesWithHistoryAnchor(relativeMessagesIncludingEmpty, inChatResult.messages)
+    : [...relativeMessages, ...inChatResult.messages];
 
   // Budget
   const budget = allocateBudget(messages, {

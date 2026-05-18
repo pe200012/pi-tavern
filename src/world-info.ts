@@ -632,9 +632,11 @@ export function activateWorldInfo(input: {
  * Route activated WorldInfo entries into dynamic slots, in-chat prompts,
  * and outlets.
  *
- * Within each route target, entries are sorted by `entry.order` ascending,
- * then by original route input order (stable).  Entries are concatenated
- * with `\n\n`.
+ * Within each route target, entries follow SillyTavern's prompt construction
+ * order: entries are sorted by insertion order descending, then before/after
+ * style buckets prepend each content item.  This places lower order entries
+ * closer to the top, higher order entries closer to the end, and reverses
+ * same-order items inside those prepended buckets.
  */
 export function routeWorldInfoEntries(input: {
   entries: Array<{ entry: WorldInfoEntry; tokenCount: number }>;
@@ -662,13 +664,11 @@ export function routeWorldInfoEntries(input: {
 
   // Process each position group
   for (const [position, groupEntries] of groups) {
-    // Sort by order ascending, then by input index
-    const sorted = [...groupEntries].sort((a, b) => {
-      if (a.entry.order !== b.entry.order) return a.entry.order - b.entry.order;
-      return a.inputIndex - b.inputIndex;
-    });
-
-    const concatenated = sorted.map((s) => s.entry.content).join('\n\n');
+    const sorted = sortBySillyTavernWorldInfoOrder(groupEntries);
+    const promptOrdered = usesPrependRouting(position)
+      ? [...sorted].reverse()
+      : sorted;
+    const concatenated = promptOrdered.map((s) => s.entry.content).join('\n');
 
     switch (position) {
       case 'before-char-defs':
@@ -690,7 +690,7 @@ export function routeWorldInfoEntries(input: {
         dynamicSlots.authorNoteBottom = concatenated;
         break;
       case 'in-chat':
-        for (const s of sorted) {
+        for (const s of promptOrdered) {
           const promptMsg: PromptMessage = {
             role: s.entry.role,
             content: s.entry.content,
@@ -706,10 +706,10 @@ export function routeWorldInfoEntries(input: {
         }
         break;
       case 'outlet':
-        for (const s of sorted) {
+        for (const s of promptOrdered) {
           const name = s.entry.outletName!;
           if (outlets[name]) {
-            outlets[name] += '\n\n' + s.entry.content;
+            outlets[name] += '\n' + s.entry.content;
           } else {
             outlets[name] = s.entry.content;
           }
@@ -718,7 +718,7 @@ export function routeWorldInfoEntries(input: {
     }
 
     // Build routing trace for this group
-    for (const s of sorted) {
+    for (const s of promptOrdered) {
       const traceItem: WorldInfoRoutingTrace = {
         entryId: s.entry.id,
         position: s.entry.position,
@@ -740,6 +740,19 @@ export function routeWorldInfoEntries(input: {
   }
 
   return { dynamicSlots, inChatPrompts, outlets, routing };
+}
+
+function sortBySillyTavernWorldInfoOrder<T extends { entry: WorldInfoEntry; inputIndex: number }>(
+  entries: T[],
+): T[] {
+  return [...entries].sort((a, b) => {
+    if (a.entry.order !== b.entry.order) return b.entry.order - a.entry.order;
+    return a.inputIndex - b.inputIndex;
+  });
+}
+
+function usesPrependRouting(position: WorldInfoEntry['position']): boolean {
+  return position !== 'outlet';
 }
 
 // ── internal ───────────────────────────────────────────────────
