@@ -180,8 +180,8 @@ export function renderPromptPlan(
 
   // Budget
   const budget = allocateBudget(messages, {
-    maxContextTokens: bundle.modelSettings.maxContextTokens ?? 8192,
-    responseReserveTokens: bundle.modelSettings.maxOutputTokens ?? 0,
+    maxContextTokens: bundle.modelSettings.maxContextTokens ?? 200000,
+    responseReserveTokens: bundle.modelSettings.maxOutputTokens ?? 4096,
   });
 
   const trace: GenerationTrace = {

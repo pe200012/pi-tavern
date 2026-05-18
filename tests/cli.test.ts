@@ -30,7 +30,7 @@ describe('CLI', () => {
         ],
         {
           cwd: process.cwd(),
-          stdio: 'inherit',
+          stdio: 'pipe',
         },
       );
 

@@ -27,8 +27,10 @@ export function allocateBudget(
   messages: PromptMessage[],
   options: AllocateBudgetOptions,
 ): BudgetReport {
-  const availableForPrompt =
-    options.maxContextTokens - options.responseReserveTokens;
+  const availableForPrompt = Math.max(
+    0,
+    options.maxContextTokens - options.responseReserveTokens,
+  );
 
   let usedTokens = 0;
   const messageReports: BudgetReport['messageReports'] = messages.map(

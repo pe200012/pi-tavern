@@ -98,6 +98,26 @@ describe('allocateBudget', () => {
     expect(report.usedTokens).toBe(3);
   });
 
+  it('clamps availableForPrompt at zero when reserve exceeds context', () => {
+    const messages: PromptMessage[] = [
+      {
+        role: 'system',
+        content: 'abcd',
+        sourceNodeIds: ['s1'],
+        slot: 'relative',
+      },
+    ];
+
+    const report = allocateBudget(messages, {
+      maxContextTokens: 2,
+      responseReserveTokens: 10,
+    });
+
+    expect(report.availableForPrompt).toBe(0);
+    expect(report.messageReports[0]!.included).toBe(false);
+    expect(report.usedTokens).toBe(0);
+  });
+
   it('returns zero usedTokens for empty messages array', () => {
     const report = allocateBudget([], {
       maxContextTokens: 100,
