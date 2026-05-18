@@ -302,3 +302,31 @@ export type TraceArtifact = {
   registryDiagnostics: RegistryDiagnostic[];
   budget: BudgetReport;
 };
+
+export type StatusBlockParse = {
+  tag: string;
+  raw: string;
+  content: string;
+  start: number;
+  end: number;
+};
+
+export type ActionOption = {
+  raw: string;
+  label: string;
+  index?: number;
+};
+
+export type VariablePatch = {
+  raw: string;
+  scope: 'local' | 'global';
+  key: string;
+  value: string;
+};
+
+export type OutputParseResult = {
+  text: string;
+  statusBlocks: StatusBlockParse[];
+  actionOptions: ActionOption[];
+  variablePatches: VariablePatch[];
+};
