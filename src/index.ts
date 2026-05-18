@@ -8,3 +8,5 @@ export * from './trace.js';
 export * from './output-parser.js';
 export * from './in-chat.js';
 export * from './regex.js';
+export * from './character-card.js';
+export * from './world-info.js';

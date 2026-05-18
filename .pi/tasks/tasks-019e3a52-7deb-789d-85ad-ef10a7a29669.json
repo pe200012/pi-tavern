@@ -47,12 +47,35 @@
       "id": "29",
       "subject": "Phase 4 Task 3：集成 World Info 到 renderer 与 trace artifact",
       "description": "按 Phase 4 plan Task 3：修改 src/render.ts、src/trace.ts、src/types.ts，新增 tests/render-world-info.test.ts，更新 tests/trace.test.ts。集成 worldInfo 输入、dynamicSlots/outlets merge、@D insertion、trace fields。",
-      "status": "in_progress",
+      "status": "completed",
       "activeForm": "集成 WI renderer trace",
       "metadata": {
         "agentType": "senior",
         "executionStats": {
           "startedAt": 1779120279947,
+          "completedAt": 1779121909241,
+          "durationMs": 1629294,
+          "inputTokens": 15023,
+          "outputTokens": 4171
+        }
+      },
+      "blocks": [],
+      "blockedBy": [],
+      "createdAt": 1779118259595,
+      "updatedAt": 1779121909250
+    },
+    {
+      "id": "30",
+      "subject": "Phase 4 Task 4：更新 exports、design spec 与完整验证",
+      "description": "按 Phase 4 plan Task 4：修改 src/index.ts 与设计 spec，导出 character-card/world-info，运行 typecheck/test/build/CLI/shape/marker scan，追加 Phase 4 Implementation Results。",
+      "status": "completed",
+      "activeForm": "更新 Phase 4 exports docs",
+      "metadata": {
+        "agentType": "senior",
+        "executionStats": {
+          "startedAt": 1779121913192,
+          "completedAt": 1779124872640,
+          "durationMs": 2959448,
           "inputTokens": 0,
           "outputTokens": 0
         }
@@ -60,21 +83,7 @@
       "blocks": [],
       "blockedBy": [],
       "createdAt": 1779118259595,
-      "updatedAt": 1779120279948
-    },
-    {
-      "id": "30",
-      "subject": "Phase 4 Task 4：更新 exports、design spec 与完整验证",
-      "description": "按 Phase 4 plan Task 4：修改 src/index.ts 与设计 spec，导出 character-card/world-info，运行 typecheck/test/build/CLI/shape/marker scan，追加 Phase 4 Implementation Results。",
-      "status": "pending",
-      "activeForm": "更新 Phase 4 exports docs",
-      "metadata": {
-        "agentType": "senior"
-      },
-      "blocks": [],
-      "blockedBy": [],
-      "createdAt": 1779118259595,
-      "updatedAt": 1779118259595
+      "updatedAt": 1779124872641
     }
   ]
 }

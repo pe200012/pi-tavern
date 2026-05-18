@@ -630,3 +630,33 @@ Phase 3 trace shape verification:
   "macroEventCount": 34
 }
 ```
+
+### Phase 4 World Info Activation Trace
+
+Implemented files:
+
+- `src/character-card.ts`
+- `src/world-info.ts`
+- `tests/character-card.test.ts`
+- `tests/world-info.test.ts`
+- `tests/render-world-info.test.ts`
+
+Verification commands:
+
+```bash
+npm run typecheck
+npm test
+npm run build
+npm run preset2agent -- --preset "夏瑾 双鱼座 Beta 0.40.json" --profile 100001 --out .preset2agent/phase4-plan.json --trace-out .preset2agent/phase4-trace.json --latest-user-message "请扩写这一幕。" --char Haruki --user User
+```
+
+Results:
+
+- `default_Seraphina.png` is parsed as the Phase 4 character fixture, and its embedded `Eldoria` character book maps to 4 World Info entries.
+- World Info scan buffer supports scan depth, include names, and extra scan text.
+- Matcher supports plaintext keys, slash regex keys, constants, and optional filter logic.
+- Activation applies deterministic probability and token budget decisions.
+- Routing supports before/after character definitions, example slots, Author's Note slots, @D in-chat injection, and outlets.
+- Renderer merges activated World Info before macro rendering, so `{{outlet::Name}}` resolves in the same plan.
+- Trace artifact records activation events, routing events, skip reasons, and WI budget usage.
+- Default CLI trace without `worldInfo` input reports zero World Info activations, skips, and token usage.
