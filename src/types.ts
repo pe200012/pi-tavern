@@ -275,7 +275,7 @@ export type GenerationTrace = {
     enabled: boolean;
   }>;
   budget: BudgetReport;
-  inChatInsertions?: InChatInsertionTrace[];
+  inChatInsertions: InChatInsertionTrace[];
 };
 
 export type PromptPlan = {

@@ -1,4 +1,5 @@
 import { allocateBudget, approximateTokenCount } from './budget.js';
+import { createInChatPrompt, insertInChatMessages } from './in-chat.js';
 import {
   createDefaultRuntimeState,
   renderMacros,
@@ -28,6 +29,7 @@ export type RenderPromptPlanInput = {
   dynamicSlots?: DynamicPromptSlots;
   runtimeState?: Partial<RuntimeState>;
   generationType?: GenerationType;
+  historyMessages?: PromptMessage[];
 };
 
 // ── internal helpers ────────────────────────────────────────────
@@ -176,7 +178,26 @@ export function renderPromptPlan(
   // Convert to messages — keep empty-content nodes in activeNodes
   // so trace is honest, but exclude them from the final message list.
   const allMessages = renderedNodes.map(toPromptMessage);
-  const messages = allMessages.filter((m) => m.content.length > 0);
+  const nonEmptyMessages = allMessages.filter((m) => m.content.length > 0);
+  const relativeMessages = nonEmptyMessages.filter((message) => message.slot === 'relative');
+  const inChatMessages = nonEmptyMessages.filter((message) => message.slot === 'in-chat');
+
+  const inChatPrompts = renderedNodes
+    .map((node) => ({ node, message: toPromptMessage(node) }))
+    .filter((item) => item.message.content.length > 0 && item.message.slot === 'in-chat')
+    .map((item) => {
+      const injection = item.node.activeNode.node.injection;
+      return createInChatPrompt(item.message, {
+        depth: injection.depth,
+        order: injection.order,
+      });
+    });
+
+  const historyMessages = input.historyMessages ?? [];
+  const inChatResult = historyMessages.length > 0
+    ? insertInChatMessages(historyMessages, inChatPrompts)
+    : { messages: inChatMessages, trace: [] };
+  const messages = [...relativeMessages, ...inChatResult.messages];
 
   // Budget
   const budget = allocateBudget(messages, {
@@ -190,6 +211,7 @@ export function renderPromptPlan(
     macroTrace: allMacroTrace,
     hookSummary: buildHookSummary(bundle),
     budget,
+    inChatInsertions: inChatResult.trace,
   };
 
   return {

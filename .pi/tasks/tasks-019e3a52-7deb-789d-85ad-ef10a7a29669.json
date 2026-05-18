@@ -5,12 +5,33 @@
       "id": "22",
       "subject": "Phase 3 Task 1：实现 in-chat insertion helper",
       "description": "按 Phase 3 plan Task 1 修改 src/types.ts，新增 src/in-chat.ts 和 tests/in-chat.test.ts，实现 depth 0/1/2 插入、role sort、order sort。",
-      "status": "in_progress",
+      "status": "completed",
       "activeForm": "实现 in-chat helper",
       "metadata": {
         "agentType": "senior",
         "executionStats": {
           "startedAt": 1779114399202,
+          "completedAt": 1779114965475,
+          "durationMs": 566273,
+          "inputTokens": 242538,
+          "outputTokens": 1909
+        }
+      },
+      "blocks": [],
+      "blockedBy": [],
+      "createdAt": 1779114390568,
+      "updatedAt": 1779114965476
+    },
+    {
+      "id": "23",
+      "subject": "Phase 3 Task 2：集成 in-chat insertion 到 renderer",
+      "description": "按 Phase 3 plan Task 2 修改 src/render.ts/src/types.ts/tests/render.test.ts，支持 historyMessages，记录 inChatInsertions，并用双人成行 profile 100001 验证深度 2 插入。",
+      "status": "in_progress",
+      "activeForm": "集成 in-chat renderer",
+      "metadata": {
+        "agentType": "senior",
+        "executionStats": {
+          "startedAt": 1779114974096,
           "inputTokens": 0,
           "outputTokens": 0
         }
@@ -18,21 +39,7 @@
       "blocks": [],
       "blockedBy": [],
       "createdAt": 1779114390568,
-      "updatedAt": 1779114399202
-    },
-    {
-      "id": "23",
-      "subject": "Phase 3 Task 2：集成 in-chat insertion 到 renderer",
-      "description": "按 Phase 3 plan Task 2 修改 src/render.ts/src/types.ts/tests/render.test.ts，支持 historyMessages，记录 inChatInsertions，并用双人成行 profile 100001 验证深度 2 插入。",
-      "status": "pending",
-      "activeForm": "集成 in-chat renderer",
-      "metadata": {
-        "agentType": "senior"
-      },
-      "blocks": [],
-      "blockedBy": [],
-      "createdAt": 1779114390568,
-      "updatedAt": 1779114390568
+      "updatedAt": 1779114974097
     },
     {
       "id": "24",

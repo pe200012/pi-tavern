@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import type { ActivePromptNode, MacroTrace } from '../src/types.js';
+import { createDefaultRuntimeState } from '../src/macro.js';
 import { parsePreset } from '../src/parser.js';
 import { selectPromptOrderProfile } from '../src/profile.js';
 import {
@@ -407,5 +408,67 @@ describe('empty renderedContent filtering', () => {
     expect(messageIds).toContain('pre');
     expect(messageIds).toContain('post');
     expect(messageIds).not.toContain('empty');
+  });
+});
+
+// ── in-chat history insertion ───────────────────────────────────
+
+describe('renderPromptPlan in-chat history insertion', () => {
+  it('inserts 双人成行 active in-chat prompt at depth 2 when history is provided', () => {
+    const raw = readSamplePreset('duoren');
+    const bundle = parsePreset(raw, { sourcePath: sampleFiles.duoren });
+    const profile = selectPromptOrderProfile(bundle.promptOrderProfiles, {
+      characterId: 100001,
+    });
+    const historyMessages = [
+      { role: 'user' as const, content: 'history 1', sourceNodeIds: [], slot: 'relative' as const },
+      { role: 'assistant' as const, content: 'history 2', sourceNodeIds: [], slot: 'relative' as const },
+      { role: 'user' as const, content: 'history 3', sourceNodeIds: [], slot: 'relative' as const },
+    ];
+
+    const plan = renderPromptPlan({
+      bundle,
+      profile,
+      runtimeState: createDefaultRuntimeState(),
+      dynamicSlots: {},
+      historyMessages: [...historyMessages],
+      generationType: 'normal',
+    });
+
+    const inChatMessages = plan.messages.filter((m) => m.slot === 'in-chat');
+    expect(inChatMessages).toHaveLength(1);
+    expect(inChatMessages[0]!.role).toBe('system');
+    expect(inChatMessages[0]!.content).toContain('<style>');
+    expect(plan.trace.inChatInsertions).toHaveLength(1);
+    expect(plan.trace.inChatInsertions[0]).toMatchObject({
+      depth: 2,
+      order: 100,
+      role: 'system',
+      insertIndex: 1,
+    });
+
+    // The in-chat insertion appears before 'history 2' (the assistant message)
+    const historyIndex = plan.messages.findIndex((m) => m.content === 'history 2');
+    const insertionIndex = plan.messages.findIndex((m) => m.slot === 'in-chat');
+    expect(insertionIndex).toBeLessThan(historyIndex);
+  });
+
+  it('preserves current flat behavior when historyMessages is omitted', () => {
+    const raw = readSamplePreset('duoren');
+    const bundle = parsePreset(raw, { sourcePath: sampleFiles.duoren });
+    const profile = selectPromptOrderProfile(bundle.promptOrderProfiles, {
+      characterId: 100001,
+    });
+
+    const plan = renderPromptPlan({
+      bundle,
+      profile,
+      runtimeState: createDefaultRuntimeState(),
+      dynamicSlots: {},
+      generationType: 'normal',
+    });
+
+    expect(plan.messages.filter((m) => m.slot === 'in-chat')).toHaveLength(1);
+    expect(plan.trace.inChatInsertions).toHaveLength(0);
   });
 });
