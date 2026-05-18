@@ -6,3 +6,5 @@ export * from './render.js';
 export * from './budget.js';
 export * from './trace.js';
 export * from './output-parser.js';
+export * from './in-chat.js';
+export * from './regex.js';

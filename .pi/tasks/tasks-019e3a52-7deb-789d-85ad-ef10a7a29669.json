@@ -47,34 +47,43 @@
       "id": "24",
       "subject": "Phase 3 Task 3：实现 regex metadata trace",
       "description": "按 Phase 3 plan Task 3 修改 src/types.ts/src/render.ts/src/trace.ts，新增 src/regex.ts/tests/regex.test.ts，并更新 tests/trace.test.ts。",
-      "status": "in_progress",
+      "status": "completed",
       "activeForm": "实现 regex trace",
       "metadata": {
         "agentType": "senior",
         "executionStats": {
           "startedAt": 1779115730432,
-          "inputTokens": 0,
-          "outputTokens": 0
+          "completedAt": 1779116290480,
+          "durationMs": 560048,
+          "inputTokens": 11756,
+          "outputTokens": 2079
         }
       },
       "blocks": [],
       "blockedBy": [],
       "createdAt": 1779114390568,
-      "updatedAt": 1779115730432
+      "updatedAt": 1779116290489
     },
     {
       "id": "25",
       "subject": "Phase 3 Task 4：更新 exports 与文档结果",
       "description": "按 Phase 3 plan Task 4 修改 src/index.ts 与设计 spec，运行完整验证并追加 Phase 3 Implementation Results。",
-      "status": "pending",
+      "status": "completed",
       "activeForm": "更新 Phase 3 exports/docs",
       "metadata": {
-        "agentType": "senior"
+        "agentType": "senior",
+        "executionStats": {
+          "startedAt": 1779116300921,
+          "completedAt": 1779116912217,
+          "durationMs": 611296,
+          "inputTokens": 57404,
+          "outputTokens": 1791
+        }
       },
       "blocks": [],
       "blockedBy": [],
       "createdAt": 1779114390568,
-      "updatedAt": 1779114390568
+      "updatedAt": 1779116912222
     }
   ]
 }

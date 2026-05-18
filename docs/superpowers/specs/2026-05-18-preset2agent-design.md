@@ -593,3 +593,40 @@ Phase 2 trace shape verification:
   "traceMacroEvents": 34
 }
 ```
+
+### Phase 3 In-Chat + Regex Metadata
+
+Implemented files:
+
+- `src/in-chat.ts`
+- `src/regex.ts`
+- `tests/in-chat.test.ts`
+- `tests/regex.test.ts`
+
+Verification commands:
+
+```bash
+npm run typecheck
+npm test
+npm run build
+npm run preset2agent -- --preset "夏瑾 双鱼座 Beta 0.40.json" --profile 100001 --out .preset2agent/phase3-plan.json --trace-out .preset2agent/phase3-trace.json --latest-user-message "请扩写这一幕。" --char Haruki --user User
+```
+
+Results:
+
+- In-chat helper inserts depth 0 after latest, depth 1 before latest, depth 2 before second-latest.
+- In-chat helper sorts same-depth prompts by role order user → assistant → system, then injection order.
+- Renderer supports optional `historyMessages` and records `inChatInsertions` trace events.
+- 双人成行 profile 100001 injects active `📙文风` at depth 2 when history is provided.
+- Regex metadata trace records counts and stable metadata for parsed `regex_scripts`.
+
+Phase 3 trace shape verification:
+
+```json
+{
+  "activeNodeCount": 32,
+  "regexScriptCount": 9,
+  "enabledRegexScriptCount": 8,
+  "macroEventCount": 34
+}
+```
