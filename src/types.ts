@@ -361,6 +361,126 @@ export type VariablePatch = {
   value: string;
 };
 
+// ── World Info types ──────────────────────────────────────────
+
+export type WorldInfoPosition =
+  | 'before-char-defs'
+  | 'after-char-defs'
+  | 'before-examples'
+  | 'after-examples'
+  | 'author-note-top'
+  | 'author-note-bottom'
+  | 'in-chat'
+  | 'outlet';
+
+export type WorldInfoSelectiveLogic =
+  | 'none'
+  | 'and-any'
+  | 'and-all'
+  | 'not-any'
+  | 'not-all';
+
+export type WorldInfoTimedEffect = {
+  stickyMessages: number;
+  cooldownMessages: number;
+  delayMessages: number;
+};
+
+export type WorldInfoEntry = {
+  id: string;
+  source: string;
+  title: string;
+  enabled: boolean;
+  keys: string[];
+  secondaryKeys: string[];
+  selectiveLogic: WorldInfoSelectiveLogic;
+  caseSensitive: boolean;
+  matchWholeWords: boolean;
+  constant: boolean;
+  probability: number;
+  order: number;
+  position: WorldInfoPosition;
+  depth: number;
+  role: NormalizedRole;
+  outletName?: string;
+  content: string;
+  preventRecursion: boolean;
+  nonRecursable: boolean;
+  delayUntilRecursion: boolean;
+  recursionLevel: number;
+  timedEffect: WorldInfoTimedEffect;
+  raw?: JsonObject;
+};
+
+export type WorldInfoSettings = {
+  scanDepth: number;
+  includeNames: boolean;
+  tokenBudget: number;
+  caseSensitive: boolean;
+  matchWholeWords: boolean;
+  recursiveScan: boolean;
+  maxRecursionSteps: number;
+};
+
+export type WorldInfoInput = {
+  entries: WorldInfoEntry[];
+  settings?: Partial<WorldInfoSettings>;
+  extraScanText?: string[];
+};
+
+export type WorldInfoMatchReason = 'constant' | 'primary-key' | 'regex-key';
+
+export type WorldInfoSkipReason =
+  | 'disabled'
+  | 'no-primary-match'
+  | 'secondary-filter'
+  | 'probability'
+  | 'budget-exhausted'
+  | 'empty-content'
+  | 'missing-outlet-name';
+
+// ── Character Card types ──────────────────────────────────────
+
+export type CharacterCardBookEntry = JsonObject & {
+  id?: number | string;
+  keys?: string[];
+  secondary_keys?: string[];
+  comment?: string;
+  content?: string;
+  constant?: boolean;
+  selective?: boolean;
+  selectiveLogic?: number;
+  insertion_order?: number;
+  enabled?: boolean;
+  position?: string;
+  use_regex?: boolean;
+  extensions?: JsonObject & {
+    position?: number;
+    probability?: number;
+    useProbability?: boolean;
+    depth?: number;
+    selectiveLogic?: number;
+    outlet_name?: string;
+    exclude_recursion?: boolean;
+    prevent_recursion?: boolean;
+    role?: NormalizedRole | number | string;
+  };
+};
+
+export type CharacterCardBook = JsonObject & {
+  name?: string;
+  entries?: CharacterCardBookEntry[];
+};
+
+export type CharacterCard = JsonObject & {
+  name: string;
+  data?: JsonObject & {
+    character_book?: CharacterCardBook;
+  };
+};
+
+// ── output parser types ───────────────────────────────────────
+
 export type OutputParseResult = {
   text: string;
   statusBlocks: StatusBlockParse[];
