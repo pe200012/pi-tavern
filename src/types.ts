@@ -196,7 +196,11 @@ export type DynamicPromptSlots = Partial<Record<string, string>> & {
   chatHistory?: string;
   worldInfoBefore?: string;
   worldInfoAfter?: string;
+  worldInfoExamplesBefore?: string;
+  worldInfoExamplesAfter?: string;
   dialogueExamples?: string;
+  authorNoteTop?: string;
+  authorNoteBottom?: string;
 };
 
 export type MacroTrace = {
@@ -438,6 +442,49 @@ export type WorldInfoSkipReason =
   | 'budget-exhausted'
   | 'empty-content'
   | 'missing-outlet-name';
+
+export type WorldInfoActivationTraceEvent = {
+  entryId: string;
+  title: string;
+  activated: boolean;
+  reason?: WorldInfoMatchReason;
+  skipReason?: WorldInfoSkipReason;
+  matchedKeys: string[];
+  tokenCount: number;
+  budgetBefore: number;
+  budgetAfter: number;
+  position: WorldInfoPosition;
+  order: number;
+};
+
+export type WorldInfoRoutingTrace = {
+  entryId: string;
+  position: WorldInfoPosition;
+  slot?: keyof DynamicPromptSlots;
+  outletName?: string;
+  depth?: number;
+  role?: NormalizedRole;
+  contentLength: number;
+};
+
+export type WorldInfoTrace = {
+  settings: WorldInfoSettings;
+  scannedMessageCount: number;
+  scanBufferLength: number;
+  activatedEntryIds: string[];
+  skippedEntryIds: string[];
+  events: WorldInfoActivationTraceEvent[];
+  routing: WorldInfoRoutingTrace[];
+  usedTokens: number;
+  remainingTokens: number;
+};
+
+export type WorldInfoActivationResult = {
+  dynamicSlots: DynamicPromptSlots;
+  inChatPrompts: InChatPromptMessage[];
+  outlets: Record<string, string>;
+  trace: WorldInfoTrace;
+};
 
 // ── Character Card types ──────────────────────────────────────
 

@@ -5,12 +5,33 @@
       "id": "27",
       "subject": "Phase 4 Task 1：实现 Seraphina character card reader 与 World Info matcher",
       "description": "按 docs/superpowers/plans/2026-05-18-preset2agent-phase4-world-info.md Task 1：修改 src/types.ts，新增 src/character-card.ts、src/world-info.ts、tests/character-card.test.ts、tests/world-info.test.ts。实现 default_Seraphina.png PNG tEXt metadata reader、character book 到 WorldInfoEntry 映射、scan buffer、key matcher、entry matcher。",
-      "status": "in_progress",
+      "status": "completed",
       "activeForm": "实现 Seraphina reader 与 WI matcher",
       "metadata": {
         "agentType": "senior",
         "executionStats": {
           "startedAt": 1779118262485,
+          "completedAt": 1779119288014,
+          "durationMs": 1025529,
+          "inputTokens": 15441,
+          "outputTokens": 4413
+        }
+      },
+      "blocks": [],
+      "blockedBy": [],
+      "createdAt": 1779118259595,
+      "updatedAt": 1779119288017
+    },
+    {
+      "id": "28",
+      "subject": "Phase 4 Task 2：实现 World Info activation、budget 与 routing",
+      "description": "按 Phase 4 plan Task 2：扩展 src/world-info.ts 和 tests/world-info.test.ts，实现 activateWorldInfo、routeWorldInfoEntries、budget/probability/order/routing。",
+      "status": "in_progress",
+      "activeForm": "实现 WI activation routing",
+      "metadata": {
+        "agentType": "senior",
+        "executionStats": {
+          "startedAt": 1779119293330,
           "inputTokens": 0,
           "outputTokens": 0
         }
@@ -18,21 +39,7 @@
       "blocks": [],
       "blockedBy": [],
       "createdAt": 1779118259595,
-      "updatedAt": 1779118262486
-    },
-    {
-      "id": "28",
-      "subject": "Phase 4 Task 2：实现 World Info activation、budget 与 routing",
-      "description": "按 Phase 4 plan Task 2：扩展 src/world-info.ts 和 tests/world-info.test.ts，实现 activateWorldInfo、routeWorldInfoEntries、budget/probability/order/routing。",
-      "status": "pending",
-      "activeForm": "实现 WI activation routing",
-      "metadata": {
-        "agentType": "senior"
-      },
-      "blocks": [],
-      "blockedBy": [],
-      "createdAt": 1779118259595,
-      "updatedAt": 1779118259595
+      "updatedAt": 1779119293331
     },
     {
       "id": "29",

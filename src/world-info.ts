@@ -1,10 +1,19 @@
 import type {
+  InChatPromptMessage,
   PromptMessage,
+  RuntimeState,
+  WorldInfoActivationResult,
+  WorldInfoActivationTraceEvent,
   WorldInfoEntry,
   WorldInfoMatchReason,
+  WorldInfoRoutingTrace,
   WorldInfoSettings,
   WorldInfoSkipReason,
+  WorldInfoTrace,
 } from './types.js';
+
+import { approximateTokenCount } from './budget.js';
+import { createInChatPrompt } from './in-chat.js';
 
 // ── defaults ───────────────────────────────────────────────────
 
@@ -334,5 +343,424 @@ function evaluateSecondaryFilter(
       return trueCount === 0;
     case 'not-all':
       return trueCount < matched.length;
+  }
+}
+
+// ── activation & routing ───────────────────────────────────────
+
+/**
+ * Create a zero-filled WorldInfoTrace with provided settings (or defaults).
+ */
+export function createEmptyWorldInfoTrace(
+  settings?: Partial<WorldInfoSettings>,
+): WorldInfoTrace {
+  const normalized = normalizeWorldInfoSettings(settings);
+  return {
+    settings: normalized,
+    scannedMessageCount: 0,
+    scanBufferLength: 0,
+    activatedEntryIds: [],
+    skippedEntryIds: [],
+    events: [],
+    routing: [],
+    usedTokens: 0,
+    remainingTokens: normalized.tokenBudget,
+  };
+}
+
+/**
+ * Deterministic probability roll using a FNV-1a-style hash of seed + entryId.
+ * Returns an integer in [0, 99].  Entry activates when roll < probability.
+ */
+export function stableProbabilityRoll(
+  seed: number,
+  entryId: string,
+): number {
+  let hash = seed >>> 0;
+  for (const ch of entryId) {
+    hash = Math.imul(hash ^ ch.charCodeAt(0), 16777619) >>> 0;
+  }
+  return hash % 100;
+}
+
+/**
+ * Evaluate, budget, activate, and route a set of WorldInfo entries against
+ * chat history and runtime state.  Returns the routing result and a trace.
+ */
+export function activateWorldInfo(input: {
+  entries: WorldInfoEntry[];
+  historyMessages: PromptMessage[];
+  runtimeState: RuntimeState;
+  settings?: Partial<WorldInfoSettings>;
+  extraScanText?: string[];
+}): WorldInfoActivationResult {
+  const settings = normalizeWorldInfoSettings(input.settings);
+
+  // ── build scan buffer ──
+  const scanResult = buildWorldInfoScanBuffer({
+    historyMessages: input.historyMessages,
+    settings,
+    userName: input.runtimeState.userName,
+    charName: input.runtimeState.charName,
+    extraScanText: input.extraScanText,
+  });
+
+  const scanText = scanResult.text;
+
+  // ── phase 1: match every entry ──
+  const phase1Skips: WorldInfoActivationTraceEvent[] = [];
+  const candidates: Array<{
+    entry: WorldInfoEntry;
+    reason: WorldInfoMatchReason;
+    matchedKeys: string[];
+    originalIndex: number;
+  }> = [];
+
+  for (let i = 0; i < input.entries.length; i += 1) {
+    const entry = input.entries[i]!;
+    const matchResult = matchWorldInfoEntry({
+      entry,
+      scanText,
+      settings,
+    });
+
+    if (!matchResult.matched) {
+      // Record skip immediately for disabled / no-primary / secondary-filter
+      phase1Skips.push({
+        entryId: entry.id,
+        title: entry.title,
+        activated: false,
+        skipReason: matchResult.skipReason,
+        matchedKeys: matchResult.matchedKeys,
+        tokenCount: 0,
+        budgetBefore: settings.tokenBudget,
+        budgetAfter: settings.tokenBudget,
+        position: entry.position,
+        order: entry.order,
+      });
+      continue;
+    }
+
+    candidates.push({
+      entry,
+      reason: matchResult.reason!,
+      matchedKeys: matchResult.matchedKeys,
+      originalIndex: i,
+    });
+  }
+
+  // ── budget priority order ──
+  // 1. Constant entries first, then keyword/regex matches.
+  // 2. Within each group, higher `order` has budget priority.
+  // 3. Stable tie-breaker by original entry index.
+  const sortedCandidates = [...candidates].sort((a, b) => {
+    if (a.entry.constant && !b.entry.constant) return -1;
+    if (!a.entry.constant && b.entry.constant) return 1;
+    if (a.entry.order !== b.entry.order) {
+      return b.entry.order - a.entry.order;
+    }
+    return a.originalIndex - b.originalIndex;
+  });
+
+  // ── phase 2: content / probability / budget ──
+  let remainingBudget = settings.tokenBudget;
+  const phase2Events: WorldInfoActivationTraceEvent[] = [];
+  const activated: Array<{
+    entry: WorldInfoEntry;
+    tokenCount: number;
+  }> = [];
+
+  for (const candidate of sortedCandidates) {
+    const { entry, reason, matchedKeys } = candidate;
+
+    // ── content gate ──
+    if (!entry.content || entry.content.trim().length === 0) {
+      const event: WorldInfoActivationTraceEvent = {
+        entryId: entry.id,
+        title: entry.title,
+        activated: false,
+        reason,
+        skipReason: 'empty-content',
+        matchedKeys,
+        tokenCount: 0,
+        budgetBefore: remainingBudget,
+        budgetAfter: remainingBudget,
+        position: entry.position,
+        order: entry.order,
+      };
+      phase2Events.push(event);
+      continue;
+    }
+
+    // ── outlet-name gate ──
+    if (
+      entry.position === 'outlet' &&
+      (!entry.outletName || entry.outletName.trim().length === 0)
+    ) {
+      const event: WorldInfoActivationTraceEvent = {
+        entryId: entry.id,
+        title: entry.title,
+        activated: false,
+        reason,
+        skipReason: 'missing-outlet-name',
+        matchedKeys,
+        tokenCount: 0,
+        budgetBefore: remainingBudget,
+        budgetAfter: remainingBudget,
+        position: entry.position,
+        order: entry.order,
+      };
+      phase2Events.push(event);
+      continue;
+    }
+
+    // ── probability gate ──
+    if (entry.probability <= 0) {
+      const event: WorldInfoActivationTraceEvent = {
+        entryId: entry.id,
+        title: entry.title,
+        activated: false,
+        reason,
+        skipReason: 'probability',
+        matchedKeys,
+        tokenCount: 0,
+        budgetBefore: remainingBudget,
+        budgetAfter: remainingBudget,
+        position: entry.position,
+        order: entry.order,
+      };
+      phase2Events.push(event);
+      continue;
+    }
+
+    if (entry.probability < 100) {
+      const roll = stableProbabilityRoll(input.runtimeState.seed, entry.id);
+      if (roll >= entry.probability) {
+        const event: WorldInfoActivationTraceEvent = {
+          entryId: entry.id,
+          title: entry.title,
+          activated: false,
+          reason,
+          skipReason: 'probability',
+          matchedKeys,
+          tokenCount: 0,
+          budgetBefore: remainingBudget,
+          budgetAfter: remainingBudget,
+          position: entry.position,
+          order: entry.order,
+        };
+        phase2Events.push(event);
+        continue;
+      }
+    }
+
+    // ── budget gate ──
+    const tokenCount = approximateTokenCount(entry.content);
+
+    if (tokenCount > remainingBudget) {
+      const event: WorldInfoActivationTraceEvent = {
+        entryId: entry.id,
+        title: entry.title,
+        activated: false,
+        reason,
+        skipReason: 'budget-exhausted',
+        matchedKeys,
+        tokenCount,
+        budgetBefore: remainingBudget,
+        budgetAfter: remainingBudget,
+        position: entry.position,
+        order: entry.order,
+      };
+      phase2Events.push(event);
+      continue;
+    }
+
+    // ── activate ──
+    const budgetBefore = remainingBudget;
+    remainingBudget -= tokenCount;
+
+    phase2Events.push({
+      entryId: entry.id,
+      title: entry.title,
+      activated: true,
+      reason,
+      matchedKeys,
+      tokenCount,
+      budgetBefore,
+      budgetAfter: remainingBudget,
+      position: entry.position,
+      order: entry.order,
+    });
+
+    activated.push({ entry, tokenCount });
+  }
+
+  // ── phase 3: route activated entries ──
+  const routingResult = routeWorldInfoEntries({
+    entries: activated.map((a) => ({ entry: a.entry, tokenCount: a.tokenCount })),
+    settings,
+  });
+
+  // ── assemble trace ──
+  // events: phase-1 skips (entry-index order) + phase-2 events (budget-priority order)
+  const events = [...phase1Skips, ...phase2Events];
+
+  const trace: WorldInfoTrace = {
+    settings,
+    scannedMessageCount: scanResult.scannedMessageCount,
+    scanBufferLength: scanResult.text.length,
+    activatedEntryIds: activated.map((a) => a.entry.id),
+    skippedEntryIds: [
+      ...phase1Skips.map((e) => e.entryId),
+      ...phase2Events.filter((e) => !e.activated).map((e) => e.entryId),
+    ],
+    events,
+    routing: routingResult.routing,
+    usedTokens: settings.tokenBudget - remainingBudget,
+    remainingTokens: remainingBudget,
+  };
+
+  return {
+    dynamicSlots: routingResult.dynamicSlots,
+    inChatPrompts: routingResult.inChatPrompts,
+    outlets: routingResult.outlets,
+    trace,
+  };
+}
+
+/**
+ * Route activated WorldInfo entries into dynamic slots, in-chat prompts,
+ * and outlets.
+ *
+ * Within each route target, entries are sorted by `entry.order` ascending,
+ * then by original route input order (stable).  Entries are concatenated
+ * with `\n\n`.
+ */
+export function routeWorldInfoEntries(input: {
+  entries: Array<{ entry: WorldInfoEntry; tokenCount: number }>;
+  settings: WorldInfoSettings;
+}): Pick<WorldInfoActivationResult, 'dynamicSlots' | 'inChatPrompts' | 'outlets'> & {
+  routing: WorldInfoRoutingTrace[];
+} {
+  const dynamicSlots: WorldInfoActivationResult['dynamicSlots'] = {};
+  const inChatPrompts: InChatPromptMessage[] = [];
+  const outlets: Record<string, string> = {};
+  const routing: WorldInfoRoutingTrace[] = [];
+
+  // Group entries by position
+  const groups = new Map<
+    WorldInfoEntry['position'],
+    Array<{ entry: WorldInfoEntry; inputIndex: number }>
+  >();
+
+  for (let i = 0; i < input.entries.length; i += 1) {
+    const { entry } = input.entries[i]!;
+    const bucket = groups.get(entry.position) ?? [];
+    bucket.push({ entry, inputIndex: i });
+    groups.set(entry.position, bucket);
+  }
+
+  // Process each position group
+  for (const [position, groupEntries] of groups) {
+    // Sort by order ascending, then by input index
+    const sorted = [...groupEntries].sort((a, b) => {
+      if (a.entry.order !== b.entry.order) return a.entry.order - b.entry.order;
+      return a.inputIndex - b.inputIndex;
+    });
+
+    const concatenated = sorted.map((s) => s.entry.content).join('\n\n');
+
+    switch (position) {
+      case 'before-char-defs':
+        dynamicSlots.worldInfoBefore = concatenated;
+        break;
+      case 'after-char-defs':
+        dynamicSlots.worldInfoAfter = concatenated;
+        break;
+      case 'before-examples':
+        dynamicSlots.worldInfoExamplesBefore = concatenated;
+        break;
+      case 'after-examples':
+        dynamicSlots.worldInfoExamplesAfter = concatenated;
+        break;
+      case 'author-note-top':
+        dynamicSlots.authorNoteTop = concatenated;
+        break;
+      case 'author-note-bottom':
+        dynamicSlots.authorNoteBottom = concatenated;
+        break;
+      case 'in-chat':
+        for (const s of sorted) {
+          const promptMsg: PromptMessage = {
+            role: s.entry.role,
+            content: s.entry.content,
+            sourceNodeIds: [`world-info:${s.entry.id}`],
+            slot: 'in-chat',
+          };
+          inChatPrompts.push(
+            createInChatPrompt(promptMsg, {
+              depth: s.entry.depth,
+              order: s.entry.order,
+            }),
+          );
+        }
+        break;
+      case 'outlet':
+        for (const s of sorted) {
+          const name = s.entry.outletName!;
+          if (outlets[name]) {
+            outlets[name] += '\n\n' + s.entry.content;
+          } else {
+            outlets[name] = s.entry.content;
+          }
+        }
+        break;
+    }
+
+    // Build routing trace for this group
+    for (const s of sorted) {
+      const traceItem: WorldInfoRoutingTrace = {
+        entryId: s.entry.id,
+        position: s.entry.position,
+        contentLength: s.entry.content.length,
+      };
+
+      if (s.entry.position === 'in-chat') {
+        traceItem.depth = s.entry.depth;
+        traceItem.role = s.entry.role;
+      } else if (s.entry.position === 'outlet') {
+        traceItem.outletName = s.entry.outletName;
+      } else {
+        // Map position to DynamicPromptSlots key
+        traceItem.slot = positionToSlot(s.entry.position);
+      }
+
+      routing.push(traceItem);
+    }
+  }
+
+  return { dynamicSlots, inChatPrompts, outlets, routing };
+}
+
+// ── internal ───────────────────────────────────────────────────
+
+function positionToSlot(
+  position: WorldInfoEntry['position'],
+): keyof WorldInfoActivationResult['dynamicSlots'] | undefined {
+  switch (position) {
+    case 'before-char-defs':
+      return 'worldInfoBefore';
+    case 'after-char-defs':
+      return 'worldInfoAfter';
+    case 'before-examples':
+      return 'worldInfoExamplesBefore';
+    case 'after-examples':
+      return 'worldInfoExamplesAfter';
+    case 'author-note-top':
+      return 'authorNoteTop';
+    case 'author-note-bottom':
+      return 'authorNoteBottom';
+    default:
+      return undefined;
   }
 }
