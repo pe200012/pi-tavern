@@ -28,8 +28,10 @@ export function selectPromptOrderProfile(
 
   const nonDefault = profiles.filter((p) => p.characterId !== 100000);
   const candidates = nonDefault.length > 0 ? nonDefault : profiles;
-  candidates.sort((a, b) => b.entries.length - a.entries.length);
-  return candidates[0]!;
+  const sortedCandidates = [...candidates].sort(
+    (a, b) => b.entries.length - a.entries.length,
+  );
+  return sortedCandidates[0]!;
 }
 
 export function resolveActiveNodes(

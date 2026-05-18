@@ -182,12 +182,33 @@
       "id": "10",
       "subject": "执行计划 Task 3：解析 prompt_order 与 active nodes",
       "description": "按 implementation plan Task 3 创建/完善 src/profile.ts 与 tests/profile.test.ts，实现 profile selection、active node resolution、duplicate identifier diagnostics。",
-      "status": "in_progress",
+      "status": "completed",
       "activeForm": "执行 Task 3 profile 解析",
       "metadata": {
         "agentType": "senior",
         "executionStats": {
           "startedAt": 1779099069888,
+          "completedAt": 1779099743106,
+          "durationMs": 673218,
+          "inputTokens": 23796,
+          "outputTokens": 3209
+        }
+      },
+      "blocks": [],
+      "blockedBy": [],
+      "createdAt": 1779097752950,
+      "updatedAt": 1779099743107
+    },
+    {
+      "id": "11",
+      "subject": "执行计划 Task 4：实现 macro renderer",
+      "description": "按 implementation plan Task 4 创建 src/macro.ts 与 tests/macro.test.ts，实现 setvar/getvar/random/trim/comment/template/outlet/lastusermessage 宏渲染与 MacroTrace。",
+      "status": "in_progress",
+      "activeForm": "执行 Task 4 macro renderer",
+      "metadata": {
+        "agentType": "senior",
+        "executionStats": {
+          "startedAt": 1779099754819,
           "inputTokens": 0,
           "outputTokens": 0
         }
@@ -195,21 +216,7 @@
       "blocks": [],
       "blockedBy": [],
       "createdAt": 1779097752950,
-      "updatedAt": 1779099069888
-    },
-    {
-      "id": "11",
-      "subject": "执行计划 Task 4：实现 macro renderer",
-      "description": "按 implementation plan Task 4 创建 src/macro.ts 与 tests/macro.test.ts，实现 setvar/getvar/random/trim/comment/template/outlet/lastusermessage 宏渲染与 MacroTrace。",
-      "status": "pending",
-      "activeForm": "执行 Task 4 macro renderer",
-      "metadata": {
-        "agentType": "senior"
-      },
-      "blocks": [],
-      "blockedBy": [],
-      "createdAt": 1779097752950,
-      "updatedAt": 1779097752950
+      "updatedAt": 1779099754819
     },
     {
       "id": "12",
