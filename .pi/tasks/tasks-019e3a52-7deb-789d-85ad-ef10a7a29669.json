@@ -203,12 +203,33 @@
       "id": "11",
       "subject": "执行计划 Task 4：实现 macro renderer",
       "description": "按 implementation plan Task 4 创建 src/macro.ts 与 tests/macro.test.ts，实现 setvar/getvar/random/trim/comment/template/outlet/lastusermessage 宏渲染与 MacroTrace。",
-      "status": "in_progress",
+      "status": "completed",
       "activeForm": "执行 Task 4 macro renderer",
       "metadata": {
         "agentType": "senior",
         "executionStats": {
           "startedAt": 1779099754819,
+          "completedAt": 1779100476946,
+          "durationMs": 722127,
+          "inputTokens": 16052,
+          "outputTokens": 1854
+        }
+      },
+      "blocks": [],
+      "blockedBy": [],
+      "createdAt": 1779097752950,
+      "updatedAt": 1779100476949
+    },
+    {
+      "id": "12",
+      "subject": "执行计划 Task 5：实现 PromptPlan renderer",
+      "description": "按 implementation plan Task 5 创建 src/render.ts 与 tests/render.test.ts，实现 renderPromptPlan、relative/in-chat message classification、trace assembly。",
+      "status": "in_progress",
+      "activeForm": "执行 Task 5 PromptPlan renderer",
+      "metadata": {
+        "agentType": "senior",
+        "executionStats": {
+          "startedAt": 1779100489623,
           "inputTokens": 0,
           "outputTokens": 0
         }
@@ -216,21 +237,7 @@
       "blocks": [],
       "blockedBy": [],
       "createdAt": 1779097752950,
-      "updatedAt": 1779099754819
-    },
-    {
-      "id": "12",
-      "subject": "执行计划 Task 5：实现 PromptPlan renderer",
-      "description": "按 implementation plan Task 5 创建 src/render.ts 与 tests/render.test.ts，实现 renderPromptPlan、relative/in-chat message classification、trace assembly。",
-      "status": "pending",
-      "activeForm": "执行 Task 5 PromptPlan renderer",
-      "metadata": {
-        "agentType": "senior"
-      },
-      "blocks": [],
-      "blockedBy": [],
-      "createdAt": 1779097752950,
-      "updatedAt": 1779097752950
+      "updatedAt": 1779100489623
     },
     {
       "id": "13",
