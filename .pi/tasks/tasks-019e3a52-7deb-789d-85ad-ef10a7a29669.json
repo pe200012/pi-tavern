@@ -1,4 +1,25 @@
 {
-  "nextId": 26,
-  "tasks": []
+  "nextId": 27,
+  "tasks": [
+    {
+      "id": "26",
+      "subject": "编写 Phase 4 World Info activation trace implementation plan",
+      "description": "基于当前 Phase 3 实现、设计 spec 与 SillyTavern World Info/Lorebook 语义，编写 Phase 4 计划：world info metadata 解析、activation input、trace、render 集成、样本验证和验收命令。完成后请求批准。",
+      "status": "completed",
+      "activeForm": "编写 Phase 4 World Info 计划",
+      "metadata": {
+        "executionStats": {
+          "startedAt": 1779117623566,
+          "completedAt": 1779118152839,
+          "durationMs": 529273,
+          "inputTokens": 85652,
+          "outputTokens": 18958
+        }
+      },
+      "blocks": [],
+      "blockedBy": [],
+      "createdAt": 1779117621052,
+      "updatedAt": 1779118152841
+    }
+  ]
 }
