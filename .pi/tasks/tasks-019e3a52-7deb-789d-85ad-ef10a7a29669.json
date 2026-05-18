@@ -5,15 +5,20 @@
       "id": "17",
       "subject": "Phase 2 Task 1：实现 TraceArtifact exporter",
       "description": "按 docs/superpowers/plans/2026-05-18-preset2agent-phase2-trace-output-parser.md Task 1 修改 src/types.ts，新增 src/trace.ts 和 tests/trace.test.ts，导出 TraceArtifact、summary、active node order、macro timeline，并通过 trace/typecheck 测试。",
-      "status": "pending",
+      "status": "in_progress",
       "activeForm": "实现 TraceArtifact exporter",
       "metadata": {
-        "agentType": "senior"
+        "agentType": "senior",
+        "executionStats": {
+          "startedAt": 1779111472692,
+          "inputTokens": 0,
+          "outputTokens": 0
+        }
       },
       "blocks": [],
       "blockedBy": [],
       "createdAt": 1779111452501,
-      "updatedAt": 1779111452501
+      "updatedAt": 1779111472693
     },
     {
       "id": "18",

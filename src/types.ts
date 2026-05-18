@@ -269,3 +269,36 @@ export type PromptPlan = {
   budget: BudgetReport;
   trace: GenerationTrace;
 };
+
+export type TraceSummary = {
+  activeNodeCount: number;
+  messageCount: number;
+  macroEventCount: number;
+  setvarCount: number;
+  getvarCount: number;
+  inChatMessageCount: number;
+  hookCount: number;
+  registryDiagnosticCount: number;
+  usedTokens: number;
+};
+
+export type TraceNodeSummary = {
+  index: number;
+  id: PromptId;
+  name: string;
+  role: PromptRole;
+  enabledBy: ActivePromptNode['enabledBy'];
+  slot: 'relative' | 'in-chat';
+  diagnostics: string[];
+};
+
+export type TraceArtifact = {
+  version: 1;
+  meta: PromptPlan['meta'];
+  summary: TraceSummary;
+  activeNodeOrder: TraceNodeSummary[];
+  macroTimeline: MacroTrace[];
+  hookSummary: GenerationTrace['hookSummary'];
+  registryDiagnostics: RegistryDiagnostic[];
+  budget: BudgetReport;
+};
