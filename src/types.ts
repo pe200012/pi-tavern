@@ -595,10 +595,33 @@ export type RuntimeProviderTrace = {
   usage?: ProviderUsage;
 };
 
+export type RuntimeReviewStatus = 'pass' | 'fail' | 'warn';
+
+export type RuntimeReviewResult = {
+  name: string;
+  status: RuntimeReviewStatus;
+  message?: string;
+};
+
+export type RuntimeReviewTrace = RuntimeReviewResult & {
+  kind: 'validator' | 'critic';
+};
+
+export type RuntimeValidator = {
+  name: string;
+  check(output: OutputParseResult, plan: PromptPlan): RuntimeReviewResult | Promise<RuntimeReviewResult>;
+};
+
+export type RuntimeCritic = {
+  name: string;
+  review(output: OutputParseResult, plan: PromptPlan): RuntimeReviewResult | Promise<RuntimeReviewResult>;
+};
+
 export type RuntimeTrace = {
   provider: RuntimeProviderTrace;
   output: RuntimeOutputTrace;
   generationTrace: GenerationTrace;
+  reviews: RuntimeReviewTrace[];
 };
 
 export type RuntimeTurnResult = {

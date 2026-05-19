@@ -137,4 +137,90 @@ describe('runPresetAgentTurn', () => {
     expect(result.stateAfter.variables.outlets.facts).toBe('kept outlet');
     expect(runtimeState.variables.local.rendered).toBeUndefined();
   });
+
+  it('runs validators and critics against parsed output', async () => {
+    const { bundle, profile } = xiajinBundle();
+    const calls: string[] = [];
+
+    const result = await runPresetAgentTurn({
+      bundle,
+      profile,
+      runtimeState: createDefaultRuntimeState({ userName: 'User', charName: 'Seraphina' }),
+      provider: {
+        name: 'test-provider',
+        async complete(request) {
+          return { id: 'resp-3', model: request.model, text: 'short', raw: {} };
+        },
+      },
+      providerOptions: { model: 'audit-model' },
+      validators: [
+        {
+          name: 'min-length',
+          check(output) {
+            calls.push('validator');
+            return output.text.length >= 10
+              ? { name: 'min-length', status: 'pass' }
+              : { name: 'min-length', status: 'fail', message: 'Output shorter than 10 characters' };
+          },
+        },
+      ],
+      critics: [
+        {
+          name: 'style-critic',
+          review(output) {
+            calls.push('critic');
+            return { name: 'style-critic', status: 'pass', message: `reviewed ${output.text.length} chars` };
+          },
+        },
+      ],
+    });
+
+    expect(calls).toEqual(['validator', 'critic']);
+    expect(result.trace.reviews).toEqual([
+      { name: 'min-length', kind: 'validator', status: 'fail', message: 'Output shorter than 10 characters' },
+      { name: 'style-critic', kind: 'critic', status: 'pass', message: 'reviewed 5 chars' },
+    ]);
+  });
+
+  it('records review hook exceptions and continues later reviews', async () => {
+    const { bundle, profile } = xiajinBundle();
+    const calls: string[] = [];
+
+    const result = await runPresetAgentTurn({
+      bundle,
+      profile,
+      runtimeState: createDefaultRuntimeState({ userName: 'User', charName: 'Seraphina' }),
+      provider: {
+        name: 'test-provider',
+        async complete(request) {
+          return { id: 'resp-4', model: request.model, text: 'review target', raw: {} };
+        },
+      },
+      providerOptions: { model: 'audit-model' },
+      validators: [
+        {
+          name: 'throwing-validator',
+          check() {
+            calls.push('validator');
+            throw new Error('validator unavailable');
+          },
+        },
+      ],
+      critics: [
+        {
+          name: 'later-critic',
+          review() {
+            calls.push('critic');
+            return { name: 'later-critic', status: 'pass' };
+          },
+        },
+      ],
+    });
+
+    expect(calls).toEqual(['validator', 'critic']);
+    expect(result.trace.reviews).toEqual([
+      { name: 'throwing-validator', kind: 'validator', status: 'fail', message: 'validator unavailable' },
+      { name: 'later-critic', kind: 'critic', status: 'pass' },
+    ]);
+  });
 });

@@ -56,10 +56,17 @@
       "id": "44",
       "subject": "实现 runtime validators/critics 与 CLI",
       "description": "按计划 Task 5-6 实现：扩展 types/runtime 支持 validators 和 critics，创建 src/run-cli.ts，更新 package.json 脚本，添加 runtime CLI 测试。",
-      "status": "pending",
+      "status": "completed",
       "activeForm": "实现 validators/critics 与 CLI",
       "metadata": {
-        "agentType": "senior"
+        "agentType": "senior",
+        "executionStats": {
+          "startedAt": 1779160482745,
+          "completedAt": 1779161476237,
+          "durationMs": 993492,
+          "inputTokens": 78810,
+          "outputTokens": 4555
+        }
       },
       "blocks": [
         "45"
@@ -68,7 +75,7 @@
         "43"
       ],
       "createdAt": 1779158644657,
-      "updatedAt": 1779158654691
+      "updatedAt": 1779161476239
     },
     {
       "id": "45",

@@ -9,7 +9,8 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "preset2agent": "tsx src/cli.ts"
+    "preset2agent": "tsx src/cli.ts",
+    "preset2agent:run": "tsx src/run-cli.ts"
   },
   "devDependencies": {
     "@types/node": "^20.14.10",

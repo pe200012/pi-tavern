@@ -9,9 +9,12 @@ import type {
   PromptMessage,
   PromptOrderProfile,
   ProviderRequest,
+  RuntimeCritic,
+  RuntimeReviewTrace,
   RuntimeState,
   RuntimeTrace,
   RuntimeTurnResult,
+  RuntimeValidator,
   WorldInfoInput,
 } from './types.js';
 
@@ -30,6 +33,8 @@ export type RunPresetAgentTurnInput = {
   historyMessages?: PromptMessage[];
   worldInfo?: WorldInfoInput;
   generationType?: GenerationType;
+  validators?: RuntimeValidator[];
+  critics?: RuntimeCritic[];
 };
 
 function buildProviderRequest(input: {
@@ -54,12 +59,52 @@ function buildProviderRequest(input: {
   };
 }
 
+async function runReviews(input: {
+  validators: RuntimeValidator[];
+  critics: RuntimeCritic[];
+  output: RuntimeTurnResult['output'];
+  plan: RuntimeTurnResult['plan'];
+}): Promise<RuntimeReviewTrace[]> {
+  const traces: RuntimeReviewTrace[] = [];
+
+  for (const validator of input.validators) {
+    try {
+      const result = await validator.check(input.output, input.plan);
+      traces.push({ ...result, name: result.name || validator.name, kind: 'validator' });
+    } catch (error) {
+      traces.push({
+        name: validator.name,
+        kind: 'validator',
+        status: 'fail',
+        message: error instanceof Error ? error.message : String(error),
+      });
+    }
+  }
+
+  for (const critic of input.critics) {
+    try {
+      const result = await critic.review(input.output, input.plan);
+      traces.push({ ...result, name: result.name || critic.name, kind: 'critic' });
+    } catch (error) {
+      traces.push({
+        name: critic.name,
+        kind: 'critic',
+        status: 'fail',
+        message: error instanceof Error ? error.message : String(error),
+      });
+    }
+  }
+
+  return traces;
+}
+
 function buildRuntimeTrace(input: {
   provider: ChatCompletionProvider;
   request: ProviderRequest;
   response: RuntimeTurnResult['providerResponse'];
   output: RuntimeTurnResult['output'];
   plan: RuntimeTurnResult['plan'];
+  reviews: RuntimeReviewTrace[];
 }): RuntimeTrace {
   return {
     provider: {
@@ -76,6 +121,7 @@ function buildRuntimeTrace(input: {
       variablePatchCount: input.output.variablePatches.length,
     },
     generationTrace: input.plan.trace,
+    reviews: input.reviews,
   };
 }
 
@@ -106,12 +152,21 @@ export async function runPresetAgentTurn(
     variables: plan.variablesAfterRender,
   };
   const stateAfter = applyVariablePatches(stateAfterRender, output.variablePatches);
+
+  const reviews = await runReviews({
+    validators: input.validators ?? [],
+    critics: input.critics ?? [],
+    output,
+    plan,
+  });
+
   const trace = buildRuntimeTrace({
     provider: input.provider,
     request: providerRequest,
     response: providerResponse,
     output,
     plan,
+    reviews,
   });
 
   return {
