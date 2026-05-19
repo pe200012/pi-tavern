@@ -660,3 +660,70 @@ Results:
 - Renderer merges activated World Info before macro rendering, so `{{outlet::Name}}` resolves in the same plan.
 - Trace artifact records activation events, routing events, skip reasons, and WI budget usage.
 - Default CLI trace without `worldInfo` input reports zero World Info activations, skips, and token usage.
+
+### Phase 5 Implementation Results — 2026-05-19
+
+Runtime loop implemented:
+
+- `runPresetAgentTurn` renders a ST-compatible `PromptPlan`, builds a provider request, calls a `ChatCompletionProvider`, parses output, applies variable patches, and returns `RuntimeTurnResult`.
+- `createOpenAICompatibleProvider` supports OpenAI-compatible Chat Completion endpoints with explicit request/response mapping (`temperature`, `top_p`, `max_tokens`, `stream`) and Bearer token auth.
+- `applyVariablePatches` writes `{{setvar}}` and `{{setglobalvar}}` output patches into runtime state immutably via `structuredClone`.
+- Runtime validators and critics run after output parsing and record review trace entries with pass/fail/warn status. Validator/critic execution is wrapped in try/catch to prevent a single broken hook from crashing the turn.
+- `src/run-cli.ts` runs one deterministic turn with a mock response (`--mock-response`) or a real OpenAI-compatible endpoint (`--endpoint` / `--api-key`). Writes the full `RuntimeTurnResult` as JSON.
+- State writeback merges `plan.variablesAfterRender` before applying output variable patches, ensuring macro-rendered variables from the plan phase are included in the final state. Patch ordering is local-to-global.
+
+Public APIs and files:
+
+| File | Type | Purpose |
+|---|---|---|
+| `src/provider.ts` | module | `createOpenAICompatibleProvider(options)` → `ChatCompletionProvider` |
+| `src/runtime-state.ts` | module | `applyVariablePatches(state, patches)` → `RuntimeState` |
+| `src/runtime.ts` | module | `runPresetAgentTurn(input)` → `RuntimeTurnResult`; types `RuntimeProviderOptions`, `RunPresetAgentTurnInput` |
+| `src/run-cli.ts` | CLI | `npx tsx src/run-cli.ts --preset P --profile N --out O --user U --char C --model M [--mock-response R | --endpoint E]` |
+| `src/types.ts` | types | `ProviderMessage`, `ProviderRequest`, `ProviderResponse`, `ProviderUsage`, `ChatCompletionProvider`, `RuntimeState`, `VariablePatch`, `RuntimeTurnResult`, `RuntimeTrace`, `RuntimeProviderTrace`, `RuntimeOutputTrace`, `RuntimeReviewResult`, `RuntimeReviewTrace`, `RuntimeReviewStatus`, `RuntimeValidator`, `RuntimeCritic` |
+
+Verification:
+
+| Command | Result |
+|---|---|
+| `npm run typecheck` | passed (0 errors) |
+| `npm test` | 17 test files / 236 tests passed |
+| `npm run build` | passed (`tsc -p tsconfig.json`) |
+| `npx tsx .audit/st/generate-preset2agent-audit.ts` | no errors |
+| `python3 .audit/st/compare-st-preset2agent.py` | `exactRoleContentByIndex 25/25`, `exactRuntimeRoleContentByIndex 25/25`, `allRoleContentEqual True`, `allRuntimeRoleContentEqual True` |
+
+Test distribution:
+
+| Test file | Tests |
+|---|---|
+| `tests/budget.test.ts` | 7 |
+| `tests/character-card.test.ts` | 11 |
+| `tests/cli.test.ts` | 2 |
+| `tests/in-chat.test.ts` | 7 |
+| `tests/macro.test.ts` | 20 |
+| `tests/output-parser.test.ts` | 31 |
+| `tests/parser.test.ts` | 11 |
+| `tests/profile.test.ts` | 12 |
+| `tests/provider.test.ts` | 4 |
+| `tests/regex.test.ts` | 2 |
+| `tests/render.test.ts` | 36 |
+| `tests/render-world-info.test.ts` | 7 |
+| `tests/runtime-state.test.ts` | 1 |
+| `tests/runtime.test.ts` | 6 |
+| `tests/run-cli.test.ts` | 3 |
+| `tests/trace.test.ts` | 6 |
+| `tests/world-info.test.ts` | 70 |
+
+Deviations from plan:
+
+1. **`RuntimeProviderTrace.model`**: Uses `input.response.model` instead of `input.request.model`. This captures the actual model the provider reported back rather than the requested model, which is more accurate for tracing.
+
+2. **State writeback merges `plan.variablesAfterRender`**: The plan specified `applyVariablePatches(input.runtimeState, output.variablePatches)` directly, but the implementation first creates `stateAfterRender` by merging `plan.variablesAfterRender` (macro-rendered variables from the compilation phase) before applying output patches. This ensures that `{{setvar}}` macros executed during prompt rendering are visible in the post-turn state.
+
+3. **Validator/critic error handling**: The plan's `runReviews` loop does not include try/catch. The implementation wraps each validator and critic invocation in try/catch, recording failures as `status: 'fail'` review traces rather than aborting the turn.
+
+4. **CLI argument parsing**: The plan shows simple `i += 2` iteration. The implementation adds argument parity validation, flag-format enforcement (`--prefix` required), and strict profile integer validation with `Number.isFinite` and `Number.isInteger` checks.
+
+5. **CLI test count**: The plan specified one CLI test. The implementation includes three (mock-response run, missing-endpoint error, invalid-profile rejection) for edge-case coverage.
+
+6. **Audit generator**: The plan specified a `runtimeResult` variable name but the actual implementation uses `result` in `generate-preset2agent-audit.ts`. The comparison script extracts `providerRequest.messages` from the runtime result as planned.

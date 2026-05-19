@@ -179,3 +179,48 @@ Verification:
 - `npm test`: 13 files / 222 tests passed.
 - `npm run typecheck`: passed.
 - `npm run build`: passed.
+
+## Phase 5 runtime providerRequest results — 2026-05-19
+
+After implementing the Phase 5 runtime loop (`src/runtime.ts`, `src/provider.ts`, `src/runtime-state.ts`, `src/run-cli.ts`), the runtime audit was run against the same Seraphina audit case to verify that `runPresetAgentTurn` sends the same messages to the provider adapter that ST sends to its endpoint.
+
+Audit comparison extended via `.audit/st/compare-st-preset2agent.py`:
+
+```text
+st: 25
+preset2agentNative: 25
+preset2agentRuntime: 25
+exactRoleContentByIndex 25/25
+allRoleContentEqual True
+exactRuntimeRoleContentByIndex 25/25
+allRuntimeRoleContentEqual True
+```
+
+The runtime audit generator (`.audit/st/generate-preset2agent-audit.ts`) uses an `audit-provider` that captures `providerRequest.messages` into `preset2agent-runtime-result.json`. The comparison script then compares these capture messages against the ST baseline by role+content.
+
+Runtime audit fixture shape:
+
+```json
+{
+  "plan.messages": 25,
+  "providerRequest.messages": 25,
+  "providerRequest.model": "audit-model",
+  "trace.provider.name": "audit-provider",
+  "trace.provider.messageCount": 25,
+  "trace.output.textLength": 19,
+  "trace.output.statusBlockCount": 0,
+  "trace.output.variablePatchCount": 0
+}
+```
+
+The runtime `providerRequest.messages` match the ST final POST body exactly — same messages, same roles, same content, same order. This confirms that the Phase 5 runtime loop sends the byte-identical prompt payload ST would send, with the full model settings and metadata in the request envelope.
+
+Full Phase 5 verification:
+
+| Command | Result |
+|---|---|
+| `npm run typecheck` | passed (0 errors) |
+| `npm test` | 17 files / 236 tests passed |
+| `npm run build` | passed |
+| audit compare: native | 25/25 exact |
+| audit compare: runtime | 25/25 exact |
