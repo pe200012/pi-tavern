@@ -2,6 +2,12 @@ node_modules
 .preset2agent/
 dist/
 .external/
+.serena/
+.pi/tasks/
+Preset2Agent-转换方案-2026-05-18.html
+【Hana】繁花v3.2.json
+双人成行 V6.1—向斜阳.json
+夏瑾 双鱼座 Beta 0.40.json
 .audit/st/*.json
 .audit/st/*.jsonl
 .audit/st/*.log
