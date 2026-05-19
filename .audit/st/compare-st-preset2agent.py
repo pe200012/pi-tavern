@@ -71,15 +71,40 @@ diagnostics = {
     'allRoleContentEqual': exact == len(st_messages) == len(p2a_messages),
     'rowsNative': rows,
     'mismatches': mismatches,
-    'firstMismatchDiff': '',
+    'firstNativeMismatchDiff': '',
+    'firstRuntimeMismatchDiff': '',
 }
 
 if mismatches:
     index = mismatches[0]['index']
     if index < len(st_messages) and index < len(p2a_messages):
-        diagnostics['firstMismatchDiff'] = first_diff(
+        diagnostics['firstNativeMismatchDiff'] = first_diff(
             st_messages[index].get('content', ''),
             p2a_messages[index].get('content', ''),
+        )
+
+# ── runtime comparison ────────────────────────────────────────
+
+runtime_result = json.load(open(root / 'preset2agent-runtime-result.json'))
+runtime_messages = runtime_result['providerRequest']['messages']
+runtime_rows = compare_seq(st_messages, runtime_messages)
+runtime_exact = sum(1 for row in runtime_rows if row['roleContentEqual'])
+runtime_mismatches = [row for row in runtime_rows if not row['roleContentEqual']]
+
+diagnostics['counts']['preset2agentRuntime'] = len(runtime_messages)
+diagnostics['exactRuntimeRoleContentByIndex'] = runtime_exact
+diagnostics['allRuntimeRoleContentEqual'] = (
+    runtime_exact == len(st_messages) == len(runtime_messages)
+)
+diagnostics['rowsRuntime'] = runtime_rows
+diagnostics['runtimeMismatches'] = runtime_mismatches
+
+if runtime_mismatches:
+    index = runtime_mismatches[0]['index']
+    if index < len(st_messages) and index < len(runtime_messages):
+        diagnostics['firstRuntimeMismatchDiff'] = first_diff(
+            st_messages[index].get('content', ''),
+            runtime_messages[index].get('content', ''),
         )
 
 json.dump(
@@ -92,6 +117,8 @@ json.dump(
 print(json.dumps(diagnostics['counts'], ensure_ascii=False, indent=2))
 print('exactRoleContentByIndex', f'{exact}/{len(st_messages)}')
 print('allRoleContentEqual', diagnostics['allRoleContentEqual'])
+print('exactRuntimeRoleContentByIndex', f'{runtime_exact}/{len(st_messages)}')
+print('allRuntimeRoleContentEqual', diagnostics['allRuntimeRoleContentEqual'])
 if mismatches:
     print('\nMismatches:')
     for row in mismatches:
@@ -102,4 +129,15 @@ if mismatches:
             'ST', row['st'],
             'P2A', row['preset2agent'],
         )
-    print('\nFirst diff preview:\n', diagnostics['firstMismatchDiff'])
+    print('\nFirst native diff preview:\n', diagnostics['firstNativeMismatchDiff'])
+if runtime_mismatches:
+    print('\nRuntime Mismatches:')
+    for row in runtime_mismatches:
+        print(
+            row['index'],
+            'roleEq', row['roleEqual'],
+            'contentEq', row['contentEqual'],
+            'ST', row['st'],
+            'P2A', row['preset2agent'],
+        )
+    print('\nFirst runtime diff preview:\n', diagnostics['firstRuntimeMismatchDiff'])

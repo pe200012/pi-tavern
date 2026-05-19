@@ -2,10 +2,12 @@ import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import {
   characterBookToWorldInfoEntries,
+  createDefaultRuntimeState,
   createTraceArtifact,
   parsePreset,
   readCharacterCardPng,
   renderPromptPlan,
+  runPresetAgentTurn,
   selectPromptOrderProfile,
   type PromptMessage,
 } from '../../src/index.js';
@@ -94,3 +96,42 @@ writeJson('preset2agent-audit-summary.json', {
     messages: chatHistorySlotPlan.messages.map((m, index) => ({ index, role: m.role, slot: m.slot, sourceNodeIds: m.sourceNodeIds, length: m.content.length, start: m.content.slice(0, 100) })),
   },
 });
+
+// ── runtime turn audit ─────────────────────────────────────────
+
+const runtimeResult = await runPresetAgentTurn({
+  bundle,
+  profile,
+  runtimeState: createDefaultRuntimeState({
+    userName: 'User',
+    charName: 'Seraphina',
+    latestUserMessage: userMessage,
+    seed: 1,
+  }),
+  dynamicSlots: {
+    charDescription,
+    charPersonality,
+    scenario,
+    dialogueExamples,
+  },
+  historyMessages,
+  worldInfo: {
+    entries: worldInfoEntries,
+    settings: {
+      scanDepth: 2,
+      includeNames: true,
+      tokenBudget: 12000,
+      recursiveScan: false,
+    },
+  },
+  generationType: 'normal',
+  provider: {
+    name: 'audit-provider',
+    async complete(request) {
+      return { id: 'audit-runtime-response', model: request.model, text: 'AUDIT_FAKE_RESPONSE', raw: { request } };
+    },
+  },
+  providerOptions: { model: 'audit-model' },
+});
+
+writeJson('preset2agent-runtime-result.json', runtimeResult);

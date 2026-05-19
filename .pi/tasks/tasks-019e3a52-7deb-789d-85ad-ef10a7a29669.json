@@ -81,10 +81,17 @@
       "id": "45",
       "subject": "补齐 ST audit runtime regression",
       "description": "按计划 Task 7 实现：扩展 .audit/st/generate-preset2agent-audit.ts 与 compare-st-preset2agent.py，使 runtime providerRequest.messages 也与 ST final POST 比较；添加 runtime 审计回归测试。目标：native 25/25 且 runtime 25/25。",
-      "status": "pending",
+      "status": "completed",
       "activeForm": "补齐 ST audit runtime regression",
       "metadata": {
-        "agentType": "senior"
+        "agentType": "senior",
+        "executionStats": {
+          "startedAt": 1779161489289,
+          "completedAt": 1779162477618,
+          "durationMs": 988329,
+          "inputTokens": 78500,
+          "outputTokens": 2488
+        }
       },
       "blocks": [
         "46"
@@ -93,7 +100,7 @@
         "44"
       ],
       "createdAt": 1779158644657,
-      "updatedAt": 1779158654691
+      "updatedAt": 1779162477628
     },
     {
       "id": "46",
