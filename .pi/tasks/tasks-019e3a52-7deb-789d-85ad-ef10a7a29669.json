@@ -31,10 +31,17 @@
       "id": "43",
       "subject": "实现 runtime state writeback 与 turn orchestration",
       "description": "按计划 Task 3-4 实现：创建 src/runtime-state.ts 和 src/runtime.ts，实现 applyVariablePatches 与 runPresetAgentTurn。添加 runtime-state/runtime tests，确保 PromptPlan -> providerRequest -> providerResponse -> parseOutput -> stateAfter -> runtime trace 的完整闭环。",
-      "status": "pending",
+      "status": "completed",
       "activeForm": "实现 runtime state 与 turn orchestration",
       "metadata": {
-        "agentType": "senior"
+        "agentType": "senior",
+        "executionStats": {
+          "startedAt": 1779159641157,
+          "completedAt": 1779160468765,
+          "durationMs": 827608,
+          "inputTokens": 75693,
+          "outputTokens": 3559
+        }
       },
       "blocks": [
         "44"
@@ -43,7 +50,7 @@
         "42"
       ],
       "createdAt": 1779158644657,
-      "updatedAt": 1779158654691
+      "updatedAt": 1779160468775
     },
     {
       "id": "44",
