@@ -514,6 +514,8 @@ Verification:
 - `npm test`: 23 files / 256 tests passed.
 - `npm run build`: clean.
 - `npx tsx -e "import('./.pi/extensions/preset2agent/index.ts').then(() => console.log('extension import ok'))"`: ok.
+- Real Pi CLI smoke with `pi --no-session --mode json --no-builtin-tools --tools preset2agent_get_story_state -p ...`: tool call succeeded, result `{ "historyLength": 0 }`.
+- Real Pi CLI smoke with `pi --no-session --mode json --no-builtin-tools --tools preset2agent_generate_story -p ...` and `returnMode='plan'`: tool call succeeded, `planSummary.messageCount=25`, `planSummary.activeNodeCount=32`, `planSummary.worldInfoActivatedCount=3`.
 
 Notes:
 
