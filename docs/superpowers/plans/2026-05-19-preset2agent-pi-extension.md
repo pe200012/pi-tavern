@@ -771,7 +771,7 @@ export function createPiModelProvider(input: {
       }
 
       const response = await complete(
-        input.model as never,
+        input.model,
         { messages: toPiMessages(request) },
         { apiKey: auth.apiKey, headers: auth.headers, signal: input.signal },
       );
@@ -1251,6 +1251,7 @@ Create `tests/pi-extension/index.test.ts`:
 
 ```ts
 import { describe, expect, it } from 'vitest';
+import type { ExtensionAPI } from '@earendil-works/pi-coding-agent';
 import preset2agentExtension from '../../.pi/extensions/preset2agent/index.js';
 
 describe('preset2agent extension entry point', () => {
@@ -1266,7 +1267,7 @@ describe('preset2agent extension entry point', () => {
       },
     };
 
-    preset2agentExtension(pi as never);
+    preset2agentExtension(pi as unknown as ExtensionAPI);
 
     expect(tools.map((tool) => tool.name)).toEqual([
       'preset2agent_generate_story',
@@ -1368,7 +1369,7 @@ export default function preset2agentExtension(pi: ExtensionAPI) {
         cwd: ctx.cwd,
         config: DEFAULT_EXTENSION_CONFIG,
         params: params as GenerateStoryParams,
-        state: (params as GenerateStoryParams).resetState ? undefined : inMemoryState ?? findLatestState(ctx),
+        state: (params as GenerateStoryParams).resetState ? undefined : findLatestState(ctx) ?? inMemoryState,
         providerFactory: async ({ providerMode }) => {
           if (providerMode.mode === 'openaiCompatible') {
             return { provider: createOpenAIProviderFromOverride(providerMode), modelLabel: providerMode.model };
@@ -1405,7 +1406,7 @@ export default function preset2agentExtension(pi: ExtensionAPI) {
       includeLastTrace: Type.Optional(Type.Boolean()),
     }),
     async execute(_toolCallId, params, _signal, _onUpdate, ctx) {
-      const state = inMemoryState ?? findLatestState(ctx);
+      const state = findLatestState(ctx) ?? inMemoryState;
       const summary = state ? createStateSummary(state, params) : { historyLength: 0 };
       return { content: [{ type: 'text', text: JSON.stringify(summary, null, 2) }], details: summary };
     },
@@ -1417,7 +1418,7 @@ export default function preset2agentExtension(pi: ExtensionAPI) {
     description: 'Reset the persisted preset2agent story state. Requires confirm="reset".',
     parameters: Type.Object({ confirm: Type.Literal('reset') }),
     async execute(_toolCallId, _params, _signal, _onUpdate, ctx) {
-      const state = inMemoryState ?? findLatestState(ctx);
+      const state = findLatestState(ctx) ?? inMemoryState;
       if (state) {
         inMemoryState = resetStoryState(state);
         pi.appendEntry(STORY_STATE_CUSTOM_TYPE, inMemoryState);
@@ -1432,7 +1433,7 @@ export default function preset2agentExtension(pi: ExtensionAPI) {
   pi.registerCommand('preset2agent-state', {
     description: 'Show preset2agent story state summary',
     handler: async (_args, ctx) => {
-      const state = inMemoryState ?? findLatestState(ctx);
+      const state = findLatestState(ctx) ?? inMemoryState;
       const summary = state ? createStateSummary(state, { includeLastTrace: true }) : { historyLength: 0 };
       ctx.ui.notify(`Preset2Agent state: ${JSON.stringify(summary)}`, 'info');
     },
@@ -1533,7 +1534,7 @@ Expected: Pi reloads extensions and `preset2agent_generate_story` is available i
 If the environment is non-interactive, run this static smoke check instead:
 
 ```bash
-npx tsx -e "await import('./.pi/extensions/preset2agent/index.ts'); console.log('extension import ok')"
+npx tsx -e "import('./.pi/extensions/preset2agent/index.ts').then(() => console.log('extension import ok'))"
 ```
 
 Expected output:

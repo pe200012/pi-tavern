@@ -1,0 +1,13 @@
+{
+  "presetPath": "夏瑾 双鱼座 Beta 0.40.json",
+  "cardPath": "default_Seraphina.png",
+  "profile": 100001,
+  "userName": "User",
+  "charName": "Seraphina",
+  "defaultProvider": { "mode": "currentPiModel" },
+  "output": {
+    "returnMode": "story",
+    "includeTraceSummary": true,
+    "persistState": true
+  }
+}

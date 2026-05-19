@@ -486,3 +486,38 @@ Costs:
 - `returnMode='plan'` returns plan and trace details without calling a provider.
 - Tests cover config override, provider mapping, state persistence, reset, and return modes.
 - Final verification passes: `npm run typecheck`, `npm test`, `npm run build`.
+
+## Implementation Results — 2026-05-19
+
+Implemented project-local Pi extension files:
+
+- `.pi/extensions/preset2agent/config.json`
+- `.pi/extensions/preset2agent/types.ts`
+- `.pi/extensions/preset2agent/config.ts`
+- `.pi/extensions/preset2agent/state.ts`
+- `.pi/extensions/preset2agent/providers.ts`
+- `.pi/extensions/preset2agent/card.ts`
+- `.pi/extensions/preset2agent/generate.ts`
+- `.pi/extensions/preset2agent/index.ts`
+- `.pi/extensions/preset2agent/pi-types.d.ts`
+
+Tools:
+
+- `preset2agent_generate_story`
+- `preset2agent_get_story_state`
+- `preset2agent_reset_story_state`
+
+Verification:
+
+- `npx vitest run tests/pi-extension --reporter=dot`: 6 files / 20 tests passed.
+- `npm run typecheck`: clean.
+- `npm test`: 23 files / 256 tests passed.
+- `npm run build`: clean.
+- `npx tsx -e "import('./.pi/extensions/preset2agent/index.ts').then(() => console.log('extension import ok'))"`: ok.
+
+Notes:
+
+- Pi-specific runtime imports (`@earendil-works/pi-ai`, `typebox`, `@earendil-works/pi-coding-agent`) are declared in `pi-types.d.ts` so the project typechecks outside Pi.
+- Providers using `@earendil-works/pi-ai` use a dynamic import inside `createPiModelProvider` so unit tests don't fail on missing module.
+- Tool parameter schemas are concrete TypeBox-compatible JSON schema objects, keeping local tests independent from Pi runtime packages while preserving `/reload` registration data.
+- Review fixes applied: explicit `historyMessages` now starts a fresh replay state, `returnMode='plan'` and `returnMode='details'` serialize useful content for the calling agent, `includeTraceSummary=false` suppresses story trace text, and branch-local persisted state takes precedence over in-memory fallback.
