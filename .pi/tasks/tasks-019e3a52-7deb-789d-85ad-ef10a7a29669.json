@@ -1,4 +1,101 @@
 {
-  "nextId": 42,
-  "tasks": []
+  "nextId": 47,
+  "tasks": [
+    {
+      "id": "42",
+      "subject": "实现 Phase 5 运行时类型与 provider adapter",
+      "description": "REOPENED：上一次 TaskExecute 结果没有文件变更。按 docs/superpowers/plans/2026-05-19-preset2agent-phase5-agent-runtime-loop.md 的 Task 1-2 实现 runtime/provider 类型与 provider adapter。",
+      "status": "completed",
+      "activeForm": "实现运行时类型与 provider adapter",
+      "metadata": {
+        "agentType": "senior",
+        "agentId": "ebb0a721-816d-4b3",
+        "executionStats": {
+          "startedAt": 1779158671307,
+          "completedAt": 1779158673792,
+          "durationMs": 2485,
+          "inputTokens": 59415,
+          "outputTokens": 5055
+        },
+        "result": ""
+      },
+      "blocks": [
+        "43"
+      ],
+      "blockedBy": [],
+      "createdAt": 1779158644657,
+      "updatedAt": 1779159612672,
+      "owner": "ebb0a721-816d-4b3"
+    },
+    {
+      "id": "43",
+      "subject": "实现 runtime state writeback 与 turn orchestration",
+      "description": "按计划 Task 3-4 实现：创建 src/runtime-state.ts 和 src/runtime.ts，实现 applyVariablePatches 与 runPresetAgentTurn。添加 runtime-state/runtime tests，确保 PromptPlan -> providerRequest -> providerResponse -> parseOutput -> stateAfter -> runtime trace 的完整闭环。",
+      "status": "pending",
+      "activeForm": "实现 runtime state 与 turn orchestration",
+      "metadata": {
+        "agentType": "senior"
+      },
+      "blocks": [
+        "44"
+      ],
+      "blockedBy": [
+        "42"
+      ],
+      "createdAt": 1779158644657,
+      "updatedAt": 1779158654691
+    },
+    {
+      "id": "44",
+      "subject": "实现 runtime validators/critics 与 CLI",
+      "description": "按计划 Task 5-6 实现：扩展 types/runtime 支持 validators 和 critics，创建 src/run-cli.ts，更新 package.json 脚本，添加 runtime CLI 测试。",
+      "status": "pending",
+      "activeForm": "实现 validators/critics 与 CLI",
+      "metadata": {
+        "agentType": "senior"
+      },
+      "blocks": [
+        "45"
+      ],
+      "blockedBy": [
+        "43"
+      ],
+      "createdAt": 1779158644657,
+      "updatedAt": 1779158654691
+    },
+    {
+      "id": "45",
+      "subject": "补齐 ST audit runtime regression",
+      "description": "按计划 Task 7 实现：扩展 .audit/st/generate-preset2agent-audit.ts 与 compare-st-preset2agent.py，使 runtime providerRequest.messages 也与 ST final POST 比较；添加 runtime 审计回归测试。目标：native 25/25 且 runtime 25/25。",
+      "status": "pending",
+      "activeForm": "补齐 ST audit runtime regression",
+      "metadata": {
+        "agentType": "senior"
+      },
+      "blocks": [
+        "46"
+      ],
+      "blockedBy": [
+        "44"
+      ],
+      "createdAt": 1779158644657,
+      "updatedAt": 1779158654691
+    },
+    {
+      "id": "46",
+      "subject": "Phase 5 终验、文档、记忆与 review",
+      "description": "按计划 Task 8 执行：npm run typecheck、npm test、npm run build、audit compare；更新设计 spec Implementation Results；写 Serena memory；请求最终 reviewer 并处理反馈；用 jj 描述完成 change。",
+      "status": "pending",
+      "activeForm": "执行 Phase 5 终验与 review",
+      "metadata": {
+        "agentType": "senior"
+      },
+      "blocks": [],
+      "blockedBy": [
+        "45"
+      ],
+      "createdAt": 1779158644657,
+      "updatedAt": 1779158654691
+    }
+  ]
 }

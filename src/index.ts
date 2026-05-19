@@ -10,3 +10,4 @@ export * from './in-chat.js';
 export * from './regex.js';
 export * from './character-card.js';
 export * from './world-info.js';
+export * from './provider.js';

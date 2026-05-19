@@ -539,3 +539,73 @@ export type OutputParseResult = {
   actionOptions: ActionOption[];
   variablePatches: VariablePatch[];
 };
+
+// ── provider / runtime types ──────────────────────────────────
+
+export type ProviderMessage = {
+  role: NormalizedRole;
+  content: string;
+};
+
+export type ProviderRequest = {
+  model: string;
+  messages: ProviderMessage[];
+  temperature?: number;
+  topP?: number;
+  maxTokens?: number;
+  stream: boolean;
+  metadata: {
+    presetName: string;
+    profileId: number;
+    generationType: GenerationType;
+  };
+};
+
+export type ProviderUsage = {
+  promptTokens?: number;
+  completionTokens?: number;
+  totalTokens?: number;
+};
+
+export type ProviderResponse = {
+  id: string;
+  model: string;
+  text: string;
+  raw: unknown;
+  usage?: ProviderUsage;
+};
+
+export type ChatCompletionProvider = {
+  name: string;
+  complete(request: ProviderRequest): Promise<ProviderResponse>;
+};
+
+export type RuntimeOutputTrace = {
+  textLength: number;
+  statusBlockCount: number;
+  actionOptionCount: number;
+  variablePatchCount: number;
+};
+
+export type RuntimeProviderTrace = {
+  name: string;
+  model: string;
+  messageCount: number;
+  responseId: string;
+  usage?: ProviderUsage;
+};
+
+export type RuntimeTrace = {
+  provider: RuntimeProviderTrace;
+  output: RuntimeOutputTrace;
+  generationTrace: GenerationTrace;
+};
+
+export type RuntimeTurnResult = {
+  plan: PromptPlan;
+  providerRequest: ProviderRequest;
+  providerResponse: ProviderResponse;
+  output: OutputParseResult;
+  stateAfter: RuntimeState;
+  trace: RuntimeTrace;
+};
